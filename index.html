@@ -204,7 +204,7 @@ html.noscroll #about,html.noscroll #map{height:100svh;overflow:hidden}
 /* ================= DESKTOP (landscape, 1440 x 900 frame) ================= */
 .dnav,.dgrid{display:none}
 .strip{display:none}
-html.desk .strip{display:block;position:absolute;left:calc(50% - 50vw);width:100vw;bottom:0;height:calc(var(--u)*200);pointer-events:none}
+html.desk .strip{display:block;position:fixed;left:0;width:100vw;bottom:0;height:calc(var(--u)*200);pointer-events:none}
 html.desk #about{overflow:hidden}
 #map.fromarc .foot{display:none!important}
 html.desk #map.fromarc .dnav a[href="#map"]::after{transform:scaleX(0)}
