@@ -563,6 +563,9 @@ let visited=false;
 let hy0=null;$('home').addEventListener('touchstart',e=>{hy0=e.touches[0].clientY},{passive:true});
 $('home').addEventListener('touchend',e=>{if(hy0==null||!swapped)return;const d=hy0-e.changedTouches[0].clientY;hy0=null;
   if(d>60){const r=$('ticket').getBoundingClientRect();inkTo('archive',r.left+r.width/2,r.top+r.height/2)}},{passive:true});
+// desktop: scrolling down on the landing also leads into the archive
+let wheelLock=0;$('home').addEventListener('wheel',e=>{if(!swapped||e.deltaY<20||Date.now()<wheelLock)return;wheelLock=Date.now()+1500;
+  const r=$('ticket').getBoundingClientRect();inkTo('archive',r.left+r.width/2,r.top+r.height/2)},{passive:true});
 function startHome(){if(running)return;sizePat();running=true;t0=last=performance.now();
   if(visited){ // coming back from a page: press already at speed, circles already read Abt / Map, title prints fast
     t0-=SLOW*1000;phase=1;swapped=true;timers.forEach(clearTimeout);timers=[];
