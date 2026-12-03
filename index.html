@@ -203,6 +203,8 @@ html.noscroll #about,html.noscroll #map{height:100svh;overflow:hidden}
 .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 /* ================= DESKTOP (landscape, 1440 x 900 frame) ================= */
 .dnav,.dgrid{display:none}
+#map.fromarc .foot{display:none!important}
+html.desk #map.fromarc .dnav a[href="#map"]::after{transform:scaleX(0)}
 html.desk body{font-size:calc(var(--u)*18)}
 html.desk .view{min-height:100vh}
 /* header */
@@ -216,7 +218,7 @@ html.desk header .rule{left:calc(var(--u)*64);right:calc(var(--u)*64);top:calc(v
 html.desk .dnav{display:flex;position:absolute;right:calc(var(--u)*64);top:calc(var(--u)*34);gap:calc(var(--u)*36)}
 html.desk .dnav a{position:relative;display:flex;align-items:baseline;gap:calc(var(--u)*8);text-decoration:none;font:500 calc(var(--u)*18)/1 Archivo,sans-serif;padding:calc(var(--u)*6) 0}
 html.desk .dnav .zh{font:900 calc(var(--u)*18)/1 "Noto Serif SC",serif}
-html.desk #about .dnav a[href="#about"]::after,html.desk #map .dnav a[href="#map"]::after,html.desk #archive .dnav a[href="#archive"]::after{transform:scaleX(1)}
+html.desk #map.fromarc .dnav a[href="#archive"]::after,html.desk #about .dnav a[href="#about"]::after,html.desk #map .dnav a[href="#map"]::after,html.desk #archive .dnav a[href="#archive"]::after{transform:scaleX(1)}
 html.desk .dnav a::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--u)*-4);height:calc(var(--u)*3);background:var(--red);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.6,0,.3,1)}
 html.desk .dnav a:hover::after{transform:scaleX(1);animation:grainy .35s steps(3) both}
 @keyframes grainy{0%{opacity:.35}50%{opacity:.7}100%{opacity:1}}
@@ -547,7 +549,7 @@ function printTitle(fast){
   timers.push(setTimeout(()=>finalPlate.classList.add('pull'),PASSES.length*gap));
   printEls([$('s1'),$('s2')],0,0,(PASSES.length*gap+310)/1000);
   timers.push(setTimeout(()=>ttl.querySelectorAll('.pass').forEach(p=>p.classList.add('gone')),PASSES.length*gap+(fast?350:700)));
-  if(!fast)timers.push(setTimeout(swap,reduce?300:PASSES.length*gap+(DESK?2200:700)))}
+  if(!fast)timers.push(setTimeout(swap,reduce?300:PASSES.length*gap+700))}
 function printEls(els,delay,step,dur){els.filter(Boolean).forEach((el,i)=>{el.classList.remove('sp','printed','pre','shown');void el.offsetWidth;
   el.style.setProperty('--sd',(reduce?0:delay+i*step)+'s');el.style.setProperty('--spd',(reduce?.01:dur)+'s');el.classList.add('sp');
   el.addEventListener('animationend',function f(e){if(e.target!==el)return;el.removeEventListener('animationend',f);el.classList.remove('sp');el.classList.add('printed','shown')})})}
@@ -624,7 +626,8 @@ function showMap(i,st,instant){
   cur=i;state=newSt;mapV.classList.toggle('s1',state===1);mapV.classList.toggle('s2',state===2);
   $('backt').textContent=from==='archive'?'back to archive':'back to map';$('back').href=from==='archive'?'#archive':`#map/${i>=0?A[i][0]:''}`;
   if(state===0)stage.style.setProperty('--sh',786);pins();layout();
-  let parts=['szh','sen','sph','smeta','foot'].map($);
+  mapV.classList.toggle('fromarc',from==='archive');
+  let parts=['szh','sen','sph','smeta',...(state===1?['foot']:[])].map($);
   if(flyNext&&state>0){const fr=flyNext;flyNext=null;parts=parts.filter(p=>p.id!=='sph');$('sph').classList.add('printed');requestAnimationFrame(()=>fly(fr,$('simg')))}
   if(state===1&&(prev===0||changed||instant))printEls(parts,.05,.06,.6);
   if(state===2&&(prev!==2||changed||instant))printEls(instant||changed?[$('back'),...parts,$('sdesc')]:[$('back'),$('sdesc')],instant?.05:.45,.08,.6);
