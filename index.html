@@ -203,6 +203,9 @@ html.noscroll #about,html.noscroll #map{height:100svh;overflow:hidden}
 .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 /* ================= DESKTOP (landscape, 1440 x 900 frame) ================= */
 .dnav,.dgrid{display:none}
+.strip{display:none}
+html.desk .strip{display:block;position:absolute;left:calc(50% - 50vw);width:100vw;bottom:0;height:calc(var(--u)*200);pointer-events:none}
+html.desk #about{overflow:hidden}
 #map.fromarc .foot{display:none!important}
 html.desk #map.fromarc .dnav a[href="#map"]::after{transform:scaleX(0)}
 html.desk body{font-size:calc(var(--u)*18)}
@@ -376,6 +379,7 @@ html.mock,html.mock body{background:#ecebe8;min-height:100vh}
 
 <!-- ABOUT -->
 <section class="view" id="about" aria-labelledby="t-about">
+  <canvas class="strip" id="strip" aria-hidden="true"></canvas>
   <div class="col">
     <h1 id="t-about"><span class="h-zh" lang="zh-Hans">展览简介</span><span class="h-en">About the<br>Exhibition</span></h1>
     <p class="body">Factory Settings brings everyday East Asian print — candy wrappers, calendar pages, condiment labels, firecracker packaging — off the store shelf and into the archive. Some pieces are blunt and plain; others are crafted with intricate hand-drawn type and saturated color made to stand out on crowded neighborhood shelves. Rough or refined, they show design in its default state.</p>
@@ -664,6 +668,11 @@ mapV.addEventListener('touchend',e=>{if(ty0==null)return;const d=ty0-e.changedTo
 ['board','dgrid'].forEach(id=>$(id).addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const cell=a.classList.contains('n')?a.previousElementSibling:a;const im=cell&&cell.querySelector('img');if(im)flyNext=grab(im)}));
 $('back').addEventListener('click',()=>{if(from==='archive'&&cur>=0)flyBack={from:grab($('simg')),i:cur}});
 const planpat=$('planpat');
+// About (desktop): a strip of the wrapping-paper print along the bottom of the page
+function drawStrip(){const c=$('strip');if(!DESK||!$('about').classList.contains('on'))return;const r=c.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);
+  c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d'),u=U*1.12*d;x.clearRect(0,0,c.width,c.height);
+  drawPattern(x,c.width,c.height,makeStrip(11.4*u,Math.hypot(c.width,c.height)+200),0,43,27*u,.3)}
+addEventListener('resize',()=>drawStrip());
 function drawPlan(){if(!mapV.classList.contains('on'))return;const r=plan.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);
   planpat.width=r.width*d;planpat.height=r.height*d;const k=r.width/377*d,x=planpat.getContext('2d');
   const ps=makeStrip(8.4*k,Math.hypot(planpat.width,planpat.height)+200);x.save();x.beginPath();x.rect(17.5*k,14.5*k,335.5*k,296.5*k);x.clip();
@@ -727,6 +736,7 @@ function route(){const h=location.hash.slice(1);let v='home',m;
       ...q('.h-zh,.h-en,.hint'),
       ...(v==='about'?[...q('.body'),...q('dl>div')]:v==='archive'?(DESK?q('.dcell'):q('.board .it,.board .n')):(state===0?[$('plan'),...q('.entr'),...q('.alist li')]:[]))];
     printEls(els,.02,.05,.6)}
+  if(v==='about'){requestAnimationFrame(drawStrip);if(entering)printEls([$('strip')],.25,0,.8)}
   lastView=v}
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{unit();if(running)sizePat();drawPlan();layout()});
