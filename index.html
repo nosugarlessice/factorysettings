@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>出廠設定 Factory Settings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&family=Noto+Sans+SC:wght@500&family=Noto+Serif+SC:wght@900&family=Noto+Serif+TC:wght@900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Factory Settings, mobile site. Built from the Figma "website" section (iPhone 17, 402 x 874).
+   Every position is in Figma units: --u is one Figma pixel at the current phone width. */
+:root{--red:#E3262B;--W:min(100vw,440px);--u:calc(var(--W) / 402);--ease:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box;margin:0}
+html,body{background:#fff;color:var(--red);-webkit-text-size-adjust:100%}
+body{font:400 calc(var(--u)*16)/1.44 Archivo,system-ui,sans-serif;min-height:100svh;overflow-x:hidden}
+img{display:block}
+a,button{color:inherit;-webkit-tap-highlight-color:transparent}
+button{font:inherit;background:none;border:0;padding:0;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.view{display:none;position:relative;width:var(--W);margin:0 auto;min-height:100svh}
+.view.on{display:block}
+#about,#map,#archive,#menu .inner{padding-top:var(--sat,env(safe-area-inset-top))}
+.mono{font-family:"Roboto Mono",monospace;font-weight:500}
+
+/* ---------- landing ---------- */
+#home{height:100svh;min-height:calc(var(--u)*640);overflow:hidden;position:fixed;inset:0;width:100%;margin:0}
+#pat{position:absolute;inset:0;width:100%;height:100%}
+#home .inner{position:absolute;top:0;bottom:0;left:50%;width:var(--W);transform:translateX(-50%)}
+.stamp{position:absolute;width:calc(var(--u)*116);height:calc(var(--u)*116);text-decoration:none;perspective:calc(var(--u)*600);z-index:2}
+.stamp .coin{position:absolute;inset:0}
+.stamp .face{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%}
+.stamp .ring{position:absolute;inset:0;width:100%;height:100%}
+.stamp .g{position:relative}
+.stamp .face.fb{opacity:0}
+/* the circle fills with red ink (the red letters vanish into it), then the ink lifts off the new word */
+.stamp .ink{position:absolute;inset:3%;border-radius:50%;background:var(--red);opacity:0}
+.stamp.fill .ink{animation:inkprint 1.25s cubic-bezier(.4,0,.3,1) both;
+  -webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));
+  -webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+@keyframes inkprint{0%{clip-path:inset(0 0 100% 0);--ink:0;opacity:.35}18%{clip-path:inset(0);--ink:0;opacity:.45}34%{--ink:.3;opacity:.7}48%{--ink:.7;opacity:.9}58%,72%{clip-path:inset(0);--ink:1;opacity:1}100%{clip-path:inset(0);--ink:1;opacity:0}}
+.stamp.swap .ff{opacity:0}.stamp.swap .fb{opacity:1}
+#s1{left:calc(var(--u)*23);top:calc(var(--u)*23 + var(--sat,env(safe-area-inset-top)))}
+#s1 .ff .g{width:calc(var(--u)*55)}#s1 .fb .g{width:calc(var(--u)*79)}
+#s2{right:calc(var(--u)*30);bottom:calc(var(--u)*31 + var(--sab,env(safe-area-inset-bottom)))}
+#s2 .ff .g{width:calc(var(--u)*55)}#s2 .fb .g{width:calc(var(--u)*90)}
+.ttl{position:absolute;left:calc(var(--u)*30);top:calc(50% - var(--u)*89);width:calc(var(--u)*342);height:calc(var(--u)*180)}
+.plate{position:absolute;inset:0}
+.plate .zh{width:calc(var(--u)*342)}
+.plate .fs{width:calc(var(--u)*341);margin-top:calc(var(--u)*9)}
+.plate .sub{width:calc(var(--u)*277);margin:calc(var(--u)*35) 0 0 calc(var(--u)*32)}
+/* screen-print: each pass is pulled across, grainy and faint; the last pass is solid */
+.plate.pass,.plate.final{clip-path:inset(0 0 100% 0)}
+.plate.pass{-webkit-mask-image:var(--grain);mask-image:var(--grain);-webkit-mask-size:calc(var(--u)*120);mask-size:calc(var(--u)*120)}
+.plate.pull{animation:pull .31s cubic-bezier(.55,0,.35,1) both}
+.fast .plate.pull{animation-duration:.3s}
+.blob.shown,.ticket.shown{animation:none!important;opacity:1;clip-path:none!important}
+@keyframes pull{to{clip-path:inset(0 0 0 0)}}
+.plate.pass.gone{transition:opacity .9s;opacity:0!important}
+.blob{position:absolute;font:500 calc(var(--u)*15)/calc(var(--u)*16.5) "Roboto Mono",monospace;letter-spacing:.01em;white-space:nowrap;clip-path:inset(0 0 100% 0)}
+.blob.in{animation:pull .7s cubic-bezier(.55,0,.35,1) both;clip-path:inset(0 0 100% 0)}
+#b1{right:calc(var(--u)*23);top:calc(var(--u)*62 + var(--sat,env(safe-area-inset-top)));text-align:right}
+#b2{left:calc(var(--u)*30);bottom:calc(var(--u)*59 + var(--sab,env(safe-area-inset-bottom)))}
+/* Browse the Archive: words with an arrow under them */
+.ticket{position:absolute;left:50%;top:calc(50% - var(--u)*89 + var(--u)*254);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*6);text-decoration:none;font:500 calc(var(--u)*16)/1 Archivo,sans-serif;white-space:nowrap;opacity:0;z-index:2;padding:calc(var(--u)*6)}
+.ticket .arw{width:calc(var(--u)*16);height:calc(var(--u)*10);transition:transform .3s cubic-bezier(.3,1.5,.5,1)}
+.ticket:hover .arw{transform:translateY(calc(var(--u)*5))}
+/* ---------- shared header ---------- */
+header{position:relative;height:calc(var(--u)*88);background:#fff;z-index:5}
+header .home{position:absolute;left:calc(var(--u)*19);top:calc(var(--u)*29);display:flex;align-items:center;gap:calc(var(--u)*10);text-decoration:none}
+.c46{position:relative;width:calc(var(--u)*46);height:calc(var(--u)*46);display:grid;place-items:center}
+.c46 .ring{position:absolute;inset:0;width:100%;height:100%}
+.c46 .ch{width:calc(var(--u)*22)}
+.wm{display:flex;flex-direction:column;gap:calc(var(--u)*3)}
+.wm img{width:calc(var(--u)*134)}
+header .menu{position:absolute;right:calc(var(--u)*24);top:calc(var(--u)*29)}
+.c46 .ic{width:calc(var(--u)*22)}
+header .rule{position:absolute;left:calc(var(--u)*19);right:calc(var(--u)*24);top:calc(var(--u)*86);height:calc(var(--u)*2);background:var(--red)}
+
+/* ---------- page type ---------- */
+.col{padding:calc(var(--u)*15) calc(var(--u)*35) 0 calc(var(--u)*30)}
+#archive .col{padding-left:calc(var(--u)*26);position:absolute;left:0;right:0;top:calc(var(--u)*88 + var(--sat,env(safe-area-inset-top)));z-index:3}
+.h-zh{font:900 calc(var(--u)*40)/1 "Noto Serif SC",serif;letter-spacing:.02em;display:block}
+.oneline{display:flex;align-items:baseline;gap:calc(var(--u)*12)}
+.oneline .h-en{font-size:calc(var(--u)*42);margin-top:0}
+.h-en{font:700 calc(var(--u)*40)/calc(var(--u)*34) Archivo,sans-serif;letter-spacing:-.01em;margin-top:calc(var(--u)*7);display:block}
+
+/* ---------- about ---------- */
+#about .col{display:flex;flex-direction:column;min-height:calc(100svh - var(--u)*88 - var(--sat,env(safe-area-inset-top)));padding-bottom:calc(var(--u)*34 + var(--sab,env(safe-area-inset-bottom)))}
+#about .body{margin-top:calc(var(--u)*30);line-height:calc(var(--u)*23);max-width:calc(var(--u)*337)}
+#about dl{margin-top:auto;padding-top:calc(var(--u)*40);border-bottom:1px solid var(--red)}
+#about dl div{display:grid;grid-template-columns:calc(var(--u)*70) 1fr;border-top:1px solid var(--red);padding:calc(var(--u)*5) 0}
+#about dt{font:500 calc(var(--u)*14)/calc(var(--u)*15) "Roboto Mono",monospace}
+#about dd{font:500 calc(var(--u)*14)/calc(var(--u)*15) Archivo,sans-serif}
+
+/* ---------- map + selected artifact ---------- */
+#map .stage{position:relative;height:calc(var(--u)*772)}
+#map .col,.plan{transition:transform .75s var(--ease),opacity .5s}
+#map .col{position:absolute;inset:0 0 auto 0}
+.plan{position:absolute;left:calc(var(--u)*19);top:calc(var(--u)*65);width:calc(var(--u)*377);height:calc(var(--u)*330)}
+.hint{position:absolute;left:calc(var(--u)*251);top:calc(var(--u)*19);width:calc(var(--u)*122);font:400 calc(var(--u)*16)/calc(var(--u)*17) Archivo,sans-serif}
+.entr{position:absolute;left:calc(var(--u)*204.5);top:calc(var(--u)*383);transform:translateX(-50%);font:500 calc(var(--u)*16)/1 "Roboto Mono",monospace;transition:opacity .4s}
+#map.s2 .entr{opacity:0}
+.alist{position:absolute;left:calc(var(--u)*30);top:calc(var(--u)*412);width:calc(var(--u)*342);list-style:none;padding:0;transition:opacity .35s}
+#map.s1 .alist,#map.s2 .alist{opacity:0;pointer-events:none;transition:none}
+.alist button{display:grid;grid-template-columns:calc(var(--u)*29) 1fr auto;align-items:baseline;width:100%;text-align:left;padding:calc(var(--u)*4.5) 0;font:500 calc(var(--u)*16)/calc(var(--u)*19) Archivo,sans-serif}
+.alist .z{display:none}
+.alist .k{font:500 calc(var(--u)*16)/1 "Roboto Mono",monospace}
+.alist .y{font:400 calc(var(--u)*16)/1 "Roboto Mono",monospace;padding-left:calc(var(--u)*8)}
+.alist button:active .t{text-decoration:underline}
+.plan canvas,.plan svg{position:absolute;inset:0;width:100%;height:100%}
+#map.s2 .col,#map.s2 .plan{transform:translateY(calc(var(--u)*-260));opacity:0;pointer-events:none}
+#map.instant *{transition:none!important}
+.pin,.num{width:calc(var(--u)*var(--pin,39));height:calc(var(--u)*var(--pin,39));border:1px solid var(--red);border-radius:50%;background:#fff;color:var(--red);font:500 calc(var(--u)*16)/1 "Roboto Mono",monospace;display:grid;place-items:center}
+.pin{position:absolute;margin:calc(var(--u)*var(--pin,39)/-2) 0 0 calc(var(--u)*var(--pin,39)/-2);transition:color .45s,transform .18s;z-index:2}
+.pin span{position:relative}
+.pin::before{content:"";position:absolute;inset:-1px;border-radius:50%;background:var(--red);opacity:0}
+.pin[aria-pressed=true]{color:#fff;transition:color .25s .18s}
+.pin[aria-pressed=true]::before{animation:inkprint .55s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add;animation-name:pinon}
+@keyframes pinon{0%{clip-path:inset(0 0 100% 0);--ink:0;opacity:.35}30%{clip-path:inset(0);--ink:0;opacity:.5}60%{--ink:.45;opacity:.8}100%{clip-path:inset(0);--ink:1;opacity:1}}
+.pin.leaving::before{animation:pinoff .45s ease both}
+@keyframes pinoff{from{opacity:1}to{opacity:0}}
+.pin:active{transform:scale(.92)}
+.pin:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+#sel{position:absolute;inset:0;pointer-events:none;opacity:0}
+#map.s1 #sel,#map.s2 #sel{opacity:1}
+#map:not(.s1):not(.s2) #sel,#map:not(.s1):not(.s2) #sel *{pointer-events:none!important}
+#map.s2 .plan,#map.s2 .plan *{pointer-events:none}
+#sel>*{position:absolute;left:calc(var(--u)*var(--x));top:calc(var(--u)*var(--y));transition:left .75s var(--ease),top .75s var(--ease),width .75s var(--ease),opacity .45s}
+#map.swapart #sel>*{transition:none!important}
+#sel .num{background:var(--red);color:#fff;z-index:3;transition:left .75s var(--ease),top .75s var(--ease),opacity 0s}
+#map.s1 #sel .num{opacity:0;transition:none}
+#map.s1.back2 #sel .num{transition:left .75s var(--ease),top .75s var(--ease),opacity 0s .75s}
+.tzh{font:900 calc(var(--u)*26)/calc(var(--u)*34) "Noto Serif TC",serif;z-index:3}
+.ten{font:700 calc(var(--u)*36)/calc(var(--u)*30) Archivo,sans-serif;letter-spacing:-.01em;width:calc(var(--u)*258);z-index:3}
+.ten{width:calc(var(--u)*257.6)}
+#sel .photo{width:calc(var(--u)*var(--w));z-index:2}
+#sel .more{position:relative;z-index:3}
+#sel .photo img{width:100%;height:auto;transform:rotate(var(--r));filter:drop-shadow(calc(var(--u)*6) calc(var(--u)*4) calc(var(--u)*7.5) rgba(227,38,43,.32));transition:transform .75s var(--ease)}
+.meta{width:calc(var(--u)*181);pointer-events:auto;z-index:1}
+.meta dl{border-top:2px solid var(--red)}
+.meta dl div{border-bottom:1px solid var(--red);padding:calc(var(--u)*6) 0 calc(var(--u)*7)}
+.meta dt{font:500 calc(var(--u)*16)/calc(var(--u)*19) "Roboto Mono",monospace}
+.meta dd{font:500 calc(var(--u)*16)/calc(var(--u)*19) Archivo,sans-serif;white-space:pre-line}
+.more{display:flex;flex-direction:column;align-items:flex-start;gap:0;margin-top:calc(var(--u)*2);font:500 calc(var(--u)*16)/calc(var(--u)*19) Archivo,sans-serif;padding:calc(var(--u)*4) 0 calc(var(--u)*6);transition:opacity .3s}
+.chev{width:calc(var(--u)*14);height:calc(var(--u)*14);margin-top:calc(var(--u)*2)}
+#sel .foot{width:calc(var(--u)*var(--fw,359));pointer-events:auto;z-index:3}
+.frule{display:block;height:1px;background:var(--red)}
+#map.s2 .foot{opacity:0;pointer-events:none}
+.desc{width:calc(var(--u)*337);line-height:calc(var(--u)*23);opacity:0;transition:none!important}
+#map.s2 .desc{opacity:1}
+.back{display:flex;align-items:center;gap:calc(var(--u)*4);font:500 calc(var(--u)*16)/1 Archivo,sans-serif;text-decoration:none;pointer-events:auto;opacity:0;transition:none!important;padding:calc(var(--u)*4) 0;left:auto!important;right:calc(var(--u)*12)}
+.back .chev{transform:rotate(180deg);width:calc(var(--u)*20);height:calc(var(--u)*20)}
+#map.s2 .back{opacity:1}
+#map.s1 .back{pointer-events:none}
+
+/* ---------- archive ---------- */
+#archive .col{padding-bottom:calc(var(--u)*10)}
+.board{position:relative;height:calc(var(--u)*1340);margin-top:0}
+.board .it{position:absolute;display:block;text-decoration:none}
+.board .it img{width:100%;height:auto;transform:rotate(var(--r));filter:drop-shadow(calc(var(--u)*6) calc(var(--u)*4) calc(var(--u)*7.5) rgba(227,38,43,.32));transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+.board .it:active img{transform:rotate(0) scale(1.05)}
+.board .n{position:absolute;width:calc(var(--u)*39);height:calc(var(--u)*39);font-size:calc(var(--u)*16);z-index:2;text-decoration:none}
+.board .h,.board .v{position:absolute;pointer-events:none}
+.board .h{height:1px;background:linear-gradient(90deg,var(--red) 50%,#0000 0) 0 0/calc(var(--u)*6) 1px repeat-x}
+.board .v{width:1px;background:linear-gradient(var(--red) 50%,#0000 0) 0 0/1px calc(var(--u)*6) repeat-y}
+.board a:focus-visible{outline:2px solid var(--red);outline-offset:4px}
+
+.n{border:1px solid var(--red);border-radius:50%;background:#fff;display:grid;place-items:center;font-family:"Roboto Mono",monospace;font-weight:500;line-height:1}
+[hidden]{display:none!important}
+
+/* ---------- screen print: any element can be pulled onto the page ---------- */
+@property --ink{syntax:'<number>';inherits:false;initial-value:1}
+.sp{animation:sp var(--spd,.6s) cubic-bezier(.4,0,.3,1) var(--sd,0s) both;
+  -webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));
+  -webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+@keyframes sp{0%{clip-path:inset(-60px -60px 100% -60px);--ink:0;opacity:.3;translate:calc(var(--u)*-1.5) calc(var(--u)*1)}
+  30%{clip-path:inset(-60px);--ink:0;opacity:.42}
+  55%{clip-path:inset(-60px);--ink:.25;opacity:.66;translate:calc(var(--u)*1) calc(var(--u)*-.6)}
+  78%{clip-path:inset(-60px);--ink:.6;opacity:.86;translate:0 0}
+  100%{clip-path:inset(-60px);--ink:1;opacity:1;translate:0 0}}
+.pre{opacity:0}
+.printed{animation:none!important}
+html.noscroll,html.noscroll body{overflow:hidden;height:100%}
+html.noscroll #about,html.noscroll #map{height:100svh;overflow:hidden}
+.flyer{position:fixed;z-index:60;pointer-events:none;margin:0;filter:drop-shadow(6px 4px 8px rgba(227,38,43,.32))}
+/* ---------- red page wipe ---------- */
+#wipe{position:fixed;inset:0;z-index:50;background:var(--red);pointer-events:none;clip-path:circle(0 at var(--cx,50%) var(--cy,50%));visibility:hidden}
+#wipe.go{visibility:visible;clip-path:circle(150vmax at var(--cx) var(--cy));transition:clip-path .62s cubic-bezier(.6,0,.35,1)}
+#wipe.out{visibility:visible;clip-path:circle(150vmax at var(--cx) var(--cy));opacity:0;transition:opacity .5s ease}
+/* ---------- menu ---------- */
+#menu{position:fixed;inset:0;z-index:20;background:#fff;overflow:auto;visibility:hidden;clip-path:circle(0 at var(--mx,90%) var(--my,6%));transition:clip-path .5s var(--ease),visibility 0s .5s}
+#menu.on{visibility:visible;clip-path:circle(160vmax at var(--mx,90%) var(--my,6%));transition:clip-path .65s var(--ease)}
+#menu .inner{width:var(--W);margin:0 auto;position:relative;min-height:100svh}
+#menu nav{padding:calc(var(--u)*40) calc(var(--u)*30)}
+#menu nav a{display:flex;align-items:baseline;gap:calc(var(--u)*14);text-decoration:none;border-bottom:1px solid var(--red);padding:calc(var(--u)*14) 0}
+#menu nav a:first-child{border-top:1px solid var(--red)}
+#menu nav .zh{font:900 calc(var(--u)*30)/1.1 "Noto Serif SC",serif}
+#menu nav .en{font:700 calc(var(--u)*22)/1 Archivo,sans-serif}
+.x{display:block;width:calc(var(--u)*20);height:calc(var(--u)*20);position:relative}
+.x::before,.x::after{content:"";position:absolute;left:50%;top:50%;width:calc(var(--u)*20);height:calc(var(--u)*2.4);background:var(--red);transform:translate(-50%,-50%) rotate(45deg)}
+.x::after{transform:translate(-50%,-50%) rotate(-45deg)}
+/* ================= DESKTOP (landscape, 1440 x 900 frame) ================= */
+.dnav,.dgrid{display:none}
+html.desk body{font-size:calc(var(--u)*18)}
+html.desk .view{min-height:100vh}
+/* header */
+html.desk header{height:calc(var(--u)*96)}
+html.desk header .home{left:calc(var(--u)*64);top:calc(var(--u)*24)}
+html.desk header .c46{--s:52}
+html.desk .c46{width:calc(var(--u)*50);height:calc(var(--u)*50)}html.desk .c46 .ch{width:calc(var(--u)*24)}
+html.desk .wm img{width:calc(var(--u)*146)}
+html.desk header .menu{display:none}
+html.desk header .rule{left:calc(var(--u)*64);right:calc(var(--u)*64);top:calc(var(--u)*94)}
+html.desk .dnav{display:flex;position:absolute;right:calc(var(--u)*64);top:calc(var(--u)*34);gap:calc(var(--u)*36)}
+html.desk .dnav a{position:relative;display:flex;align-items:baseline;gap:calc(var(--u)*8);text-decoration:none;font:500 calc(var(--u)*18)/1 Archivo,sans-serif;padding:calc(var(--u)*6) 0}
+html.desk .dnav .zh{font:900 calc(var(--u)*18)/1 "Noto Serif SC",serif}
+html.desk #about .dnav a[href="#about"]::after,html.desk #map .dnav a[href="#map"]::after,html.desk #archive .dnav a[href="#archive"]::after{transform:scaleX(1)}
+html.desk .dnav a::after{content:"";position:absolute;left:0;right:0;bottom:calc(var(--u)*-4);height:calc(var(--u)*3);background:var(--red);transform:scaleX(0);transform-origin:0 50%;transition:transform .35s cubic-bezier(.6,0,.3,1)}
+html.desk .dnav a:hover::after{transform:scaleX(1);animation:grainy .35s steps(3) both}
+@keyframes grainy{0%{opacity:.35}50%{opacity:.7}100%{opacity:1}}
+html.desk header .home:hover .c46::after{content:"";position:absolute;inset:4%;border-radius:50%;background:var(--red);animation:pinon .45s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+html.desk header .home:hover .ch{filter:brightness(0) invert(1);position:relative;z-index:1;transition:filter .2s .2s}
+/* titles */
+html.desk .col{padding:calc(var(--u)*24) calc(var(--u)*64) 0}
+html.desk .h-zh{font-size:calc(var(--u)*56)}
+html.desk .h-en,html.desk .oneline .h-en{font-size:calc(var(--u)*58);line-height:calc(var(--u)*50)}
+html.desk .oneline{gap:calc(var(--u)*16)}
+/* landing */
+html.desk .stamp{width:calc(var(--u)*150);height:calc(var(--u)*150)}
+html.desk #s1{left:calc(var(--u)*48);top:calc(var(--u)*44)}html.desk #s2{right:calc(var(--u)*48);bottom:calc(var(--u)*44)}
+html.desk #s1 .ff .g,html.desk #s2 .ff .g{width:calc(var(--u)*71)}html.desk #s1 .fb .g{width:calc(var(--u)*102)}html.desk #s2 .fb .g{width:calc(var(--u)*116)}
+html.desk .ttl{left:calc(50% - var(--u)*360);top:calc(50% - var(--u)*250);width:calc(var(--u)*720);height:calc(var(--u)*380)}
+html.desk .plate .zh{width:calc(var(--u)*720)}html.desk .plate .fs{width:calc(var(--u)*718);margin-top:calc(var(--u)*19)}
+html.desk .plate .sub{width:calc(var(--u)*583);margin:calc(var(--u)*72) 0 0 calc(var(--u)*68)}
+html.desk .blob{font-size:calc(var(--u)*18);line-height:calc(var(--u)*20)}
+html.desk #b1{right:calc(var(--u)*64);top:calc(var(--u)*62)}html.desk #b2{left:calc(var(--u)*64);bottom:calc(var(--u)*62)}
+html.desk .ticket{top:calc(50% + var(--u)*190);font-size:calc(var(--u)*18)}
+html.desk .ticket .arw{width:calc(var(--u)*18);height:calc(var(--u)*11)}
+/* hover: the circles fill with ink while you point at them */
+html.desk .stamp.swap:hover .ink{animation:inkhold .5s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+@keyframes inkhold{0%{clip-path:inset(0 0 100% 0);--ink:0;opacity:.4}40%{clip-path:inset(0);--ink:.3;opacity:.75}100%{clip-path:inset(0);--ink:1;opacity:1}}
+html.desk .stamp.swap:hover .fb .g{position:relative;z-index:2;filter:brightness(0) invert(1);transition:filter .15s .25s}
+html.desk .stamp.swap .ink{z-index:1}
+html.desk .stamp{cursor:pointer}
+/* hover: the title plates drift out of register under the cursor */
+/* about */
+html.desk #about .col{display:grid;grid-template-columns:calc(var(--u)*620) 1fr;column-gap:calc(var(--u)*100);min-height:calc(100vh - var(--u)*96);padding-bottom:calc(var(--u)*64);align-content:start}
+html.desk #about h1{grid-column:1/-1}
+html.desk #about .body{grid-column:1;font-size:calc(var(--u)*20);line-height:calc(var(--u)*30);max-width:none;margin-top:calc(var(--u)*44)}
+html.desk #about dl{grid-column:2;margin-top:calc(var(--u)*44);padding-top:0;align-self:start}
+html.desk #about dl div{grid-template-columns:calc(var(--u)*110) 1fr;padding:calc(var(--u)*10) 0}
+html.desk #about dt,html.desk #about dd{font-size:calc(var(--u)*18);line-height:calc(var(--u)*22)}
+html.desk #about dl div{transition:background .2s}
+/* map */
+html.desk #map .stage{height:calc(var(--u)*804)}
+html.desk .hint{left:calc(var(--u)*330);top:calc(var(--u)*34);width:calc(var(--u)*280);font-size:calc(var(--u)*18);line-height:calc(var(--u)*20)}
+html.desk .plan{left:calc(var(--u)*64);top:calc(var(--u)*110);width:calc(var(--u)*640);height:calc(var(--u)*560.3);--pin:44}
+html.desk .pin{font-size:calc(var(--u)*18)}
+html.desk .entr{left:calc(var(--u)*384);top:calc(var(--u)*678);font-size:calc(var(--u)*18)}
+html.desk .alist{left:calc(var(--u)*760);top:calc(var(--u)*110);width:calc(var(--u)*616)}
+html.desk .alist li{border-bottom:1px dashed rgba(227,38,43,.55)}
+html.desk .alist li:first-child{border-top:1px dashed rgba(227,38,43,.55)}
+html.desk .alist button{grid-template-columns:calc(var(--u)*44) 1fr auto;padding:calc(var(--u)*13) 0;font-size:calc(var(--u)*18);line-height:calc(var(--u)*22);transition:padding .25s}
+html.desk .alist .k,html.desk .alist .y{font-size:calc(var(--u)*18)}
+html.desk .alist .z{display:inline;font:700 calc(var(--u)*18)/1 "Noto Serif TC",serif;margin-left:calc(var(--u)*12)}
+html.desk .alist button:hover,html.desk .alist button.hot{padding-left:calc(var(--u)*10)}
+html.desk .alist button:hover .t,html.desk .alist button.hot .t{text-decoration:underline;text-underline-offset:calc(var(--u)*4)}
+html.desk .pin.hot:not([aria-pressed=true])::before{animation:pinon .4s cubic-bezier(.4,0,.3,1) both;opacity:.0;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+html.desk .pin.hot:not([aria-pressed=true]){color:#fff}
+.peek{display:none}
+html.desk .peek{display:block;position:absolute;z-index:6;pointer-events:none;opacity:0;transform:rotate(var(--r,0deg))}
+html.desk .peek img{width:100%;height:auto;filter:drop-shadow(calc(var(--u)*5) calc(var(--u)*4) calc(var(--u)*8) rgba(227,38,43,.35))}
+html.desk .peek.on{opacity:1}
+html.desk .tzh{font-size:calc(var(--u)*32);line-height:calc(var(--u)*40)}
+html.desk .ten{width:calc(var(--u)*600);font-size:calc(var(--u)*48);line-height:calc(var(--u)*44)}
+html.desk .meta{width:calc(var(--u)*240)}
+html.desk .meta dt,html.desk .meta dd,html.desk .more,html.desk .back{font-size:calc(var(--u)*18);line-height:calc(var(--u)*22)}
+html.desk .desc{width:calc(var(--u)*340);font-size:calc(var(--u)*18);line-height:calc(var(--u)*27)}
+html.desk .back{right:calc(var(--u)*64)}
+html.desk #sel .num{--pin:44;font-size:calc(var(--u)*18)}
+html.desk #map.s2 .col,html.desk #map.s2 .plan,html.desk #map.s2 .entr{transform:translateX(calc(var(--u)*-160));opacity:0}
+html.desk #sel .photo{pointer-events:auto}
+html.desk #sel .photo img{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+html.desk #sel .photo:hover img{transform:rotate(0deg) scale(1.03)}
+html.desk .more:hover .chev{transform:translateY(calc(var(--u)*4))}html.desk .more .chev{transition:transform .25s}
+html.desk .back:hover .chev{transform:rotate(180deg) translateY(calc(var(--u)*4))}html.desk .back .chev{transition:transform .25s}
+/* archive */
+html.desk .board{display:none}
+html.desk .dgrid{display:block;position:relative;height:calc(var(--u)*708)}
+.dgrid .h,.dgrid .v{position:absolute;pointer-events:none}
+.dgrid .h{height:1px;background:linear-gradient(90deg,var(--red) 50%,#0000 0) 0 0/calc(var(--u)*6) 1px repeat-x}
+.dgrid .v{width:1px;background:linear-gradient(var(--red) 50%,#0000 0) 0 0/1px calc(var(--u)*6) repeat-y}
+html.desk #archive .col{position:static;padding-left:calc(var(--u)*64);height:calc(var(--u)*96)}
+.dcell{position:absolute;display:grid;place-items:center;text-decoration:none}
+.dcell .n{position:absolute;left:calc(var(--u)*14);top:calc(var(--u)*14);width:calc(var(--u)*44);height:calc(var(--u)*44);font-size:calc(var(--u)*18);z-index:2;transition:background .2s,color .2s}
+.dcell .pic{display:grid;place-items:center;height:100%;width:100%;box-sizing:border-box;padding:calc(var(--u)*58) calc(var(--u)*14) calc(var(--u)*60)}
+.dcell .pic img{max-width:100%;max-height:100%;object-fit:contain}
+.dcell img{transform:rotate(var(--r));filter:drop-shadow(calc(var(--u)*5) calc(var(--u)*4) calc(var(--u)*8) rgba(227,38,43,.3));transition:transform .45s cubic-bezier(.3,1.5,.5,1),filter .45s}
+.dcell .cap{position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);bottom:calc(var(--u)*14);top:calc(var(--u)*14);align-content:flex-end;font:500 calc(var(--u)*16)/1.3 Archivo,sans-serif;display:flex;flex-wrap:wrap;column-gap:calc(var(--u)*8);visibility:hidden}
+.dcell .cap b{font:700 calc(var(--u)*16)/1.3 "Noto Serif TC",serif;flex-basis:100%}
+.dcell .cap i{position:absolute;right:0;top:auto;font:400 calc(var(--u)*16)/1 "Roboto Mono",monospace;font-style:normal}
+.dcell:hover img,.dcell:focus-visible img{transform:rotate(0deg);filter:drop-shadow(calc(var(--u)*10) calc(var(--u)*14) calc(var(--u)*14) rgba(227,38,43,.35))}
+.dcell:hover .cap,.dcell:focus-visible .cap{visibility:visible;animation:sp .45s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
+.dcell:hover .n{background:var(--red);color:#fff}
+.dcell:focus-visible{outline:2px solid var(--red);outline-offset:-4px}
+/* ---------- phone mockup (desktop preview only) ---------- */
+html.mock,html.mock body{background:#ecebe8;min-height:100vh}
+.mk{height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;overflow:hidden}
+.mk-bar{display:flex;border:1.5px solid var(--red);border-radius:999px;overflow:hidden;background:#fff}
+.mk-bar button{font:500 13px/1 "Roboto Mono",monospace;padding:9px 18px;color:var(--red)}
+.mk-bar button[aria-pressed=true]{background:var(--red);color:#fff}
+.mk-win{width:1440px;flex:none;border-radius:12px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px #cfccc6,0 30px 60px rgba(0,0,0,.18)}
+.mk-chrome{height:36px;background:#f4f3f1;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid #e2dfda}
+.mk-chrome i{width:12px;height:12px;border-radius:50%;background:#d9d6d1}
+.mk-chrome span{margin-left:16px;font:500 13px/1 "Roboto Mono",monospace;color:#8a817c;background:#fff;border-radius:6px;padding:6px 14px;min-width:340px}
+.mk-win iframe{display:block;width:1440px;height:900px;border:0}
+.mk-phone{margin:-0px}
+@media(max-width:899px){.mk-cap{display:none!important}}
+.mk-cap{display:flex;flex-direction:column;gap:6px;font:500 13px/1.4 "Roboto Mono",monospace;color:var(--red);max-width:180px}
+.mk-cap b{font:900 22px/1.2 "Noto Serif SC",serif}
+.mk-phone{position:relative;width:430px;height:902px;flex:none;border-radius:68px;background:#151515;padding:14px;box-shadow:0 0 0 2px #3a3a3a,0 30px 60px rgba(0,0,0,.25);transform-origin:center}
+.mk-phone iframe{width:402px;height:874px;border:0;border-radius:54px;display:block;background:#fff}
+.mk-home{position:absolute;left:50%;bottom:22px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;pointer-events:none;z-index:2}
+.mk-island{z-index:2;position:absolute;left:50%;top:26px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;pointer-events:none}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<section class="view" id="home" aria-label="出廠設定 Factory Settings">
+  <canvas id="pat" aria-hidden="true"></canvas>
+  <div class="inner">
+    <a class="stamp pre" id="s1" href="#about" aria-label="About the exhibition">
+            <span class="coin">
+        <span class="face ff"><img class="ring" src="assets/ring.webp" alt=""><img class="g" src="assets/chang.webp" alt=""></span>
+        <span class="face fb"><img class="ring" src="assets/ring.webp" alt=""><img class="g" src="assets/abt.webp" alt=""></span><span class="ink"></span>
+      </span>
+    </a>
+    <p class="blob" id="b1">FACTORY-SETTINGS.ORG<br>FREE ADMISSION<br>TUE–SUN 11–7</p>
+    <div class="ttl" id="ttl">
+      <h1 class="sr">出廠設定 Factory Settings: a century of everyday print from East Asia and its diaspora</h1>
+      <div class="plate final" aria-hidden="true"><img class="zh" src="assets/title.webp" alt=""><img class="fs" src="assets/fs.webp" alt=""><img class="sub" src="assets/sub.webp" alt=""></div>
+    </div>
+    <a class="ticket" id="ticket" href="#archive"><span>Browse the Archive</span><svg class="arw" viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.5 8 8l6.5-6.5"/></svg></a>
+    <p class="blob" id="b2">MAR 05 – MAY 30, 2027<br>POWER STATION OF ART<br>SHANGHAI, CHINA</p>
+    <a class="stamp pre" id="s2" href="#map" aria-label="Map">
+            <span class="coin">
+        <span class="face ff"><img class="ring" src="assets/ring.webp" alt=""><img class="g" src="assets/yin.webp" alt=""></span>
+        <span class="face fb"><img class="ring" src="assets/ring.webp" alt=""><img class="g" src="assets/map.webp" alt=""></span><span class="ink"></span>
+      </span>
+    </a>
+  </div>
+</section>
+
+<template id="hdr">
+  <header>
+    <a class="home" href="#" aria-label="出廠設定 Factory Settings, home">
+      <span class="c46"><img class="ring" src="assets/ring46.webp" alt=""><img class="ch" src="assets/smallchang.webp" alt=""></span>
+      <span class="wm"><img src="assets/factory.webp" alt=""><img src="assets/settings.webp" alt=""></span>
+    </a>
+    <button class="menu c46" type="button" aria-label="Open menu" aria-controls="menu" aria-expanded="false"><img class="ring" src="assets/ring46.webp" alt=""><img class="ic" src="assets/menu.webp" alt=""></button>
+    <nav class="dnav" aria-label="Sections"><a href="#about"><span class="zh">展览简介</span>About</a><a href="#map"><span class="zh">地图</span>Map</a><a href="#archive"><span class="zh">档案</span>Archive</a></nav>
+    <div class="rule"></div>
+  </header>
+</template>
+
+<!-- ABOUT -->
+<section class="view" id="about" aria-labelledby="t-about">
+  <div class="col">
+    <h1 id="t-about"><span class="h-zh" lang="zh-Hans">展览简介</span><span class="h-en">About the<br>Exhibition</span></h1>
+    <p class="body">Factory Settings brings everyday East Asian print — candy wrappers, calendar pages, condiment labels, firecracker packaging — off the store shelf and into the archive. Some pieces are blunt and plain; others are crafted with intricate hand-drawn type and saturated color made to stand out on crowded neighborhood shelves. Rough or refined, they show design in its default state.</p>
+    <dl>
+      <div><dt>DATES</dt><dd>March 5 – May 30, 2027</dd></div>
+      <div><dt>VENUE</dt><dd>Power Station of Art (PSA)<br>678 Miaojiang Road, Huangpu District, Shanghai</dd></div>
+      <div><dt>HOURS</dt><dd>Tue – Sun, 11 am – 7 pm<br>Free admission</dd></div>
+      <div><dt>ONLINE</dt><dd>factory-settings.org</dd></div>
+    </dl>
+  </div>
+</section>
+
+<!-- MAP + SELECTED ARTIFACT -->
+<section class="view" id="map" aria-labelledby="t-map">
+  <div class="stage" id="stage">
+    <div class="col"><h1 id="t-map" class="oneline"><span class="h-zh" lang="zh-Hans">地图</span><span class="h-en">Map</span></h1><p class="hint">Click on an artifact to browse</p></div>
+    <div class="plan" id="plan">
+      <canvas id="planpat" aria-hidden="true"></canvas>
+      <svg viewBox="0 0 377 330" fill="none" stroke="#E3262B" aria-hidden="true">
+        <path d="M165.5 311H17.5V14.5H353V311H205.5" stroke-width="2"/>
+        <path d="M129.5 14.5V202M241.5 14.5V202" stroke-width="2"/>
+        <path d="M185.5 330V122.5M73 122.5V252H297.5V122.5" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round"/>
+        <g fill="#E3262B" stroke="none" font-family="Roboto Mono, monospace" font-weight="500" font-size="7.5">
+          <text x="25" y="29">1920s–40s</text><text x="137" y="29">1990s</text><text x="249" y="29">2010s–20s</text>
+        </g>
+      </svg>
+    </div>
+    <span class="entr" aria-hidden="true">ENTRANCE</span>
+    <ul class="alist" id="alist" aria-label="Artifacts"></ul>
+    <figure class="peek" id="peek" aria-hidden="true"><img alt=""></figure>
+    <article id="sel" aria-live="polite">
+      <span class="num" id="snum"></span>
+      <a class="back" id="back" href="#map"><span id="backt">back to map</span><svg class="chev" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 5.5 7 9 10.5 5.5"/></svg></a>
+      <h2 class="tzh" id="szh" lang="zh-Hant"></h2>
+      <h2 class="ten" id="sen"></h2>
+      <figure class="photo" id="sph"><img id="simg" alt=""></figure>
+      <div class="meta" id="smeta">
+        <dl id="sdl"></dl>
+      </div>
+      <div class="foot" id="foot"><span class="frule"></span><a class="more" id="more" href="#"><span>read more</span><svg class="chev" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5 7 9.5 11.5 5"/></svg></a></div>
+      <p class="desc" id="sdesc"></p>
+    </article>
+  </div>
+</section>
+
+<!-- ARCHIVE -->
+<section class="view" id="archive" aria-labelledby="t-arc">
+  <div class="col">
+    <h1 id="t-arc" class="oneline"><span class="h-zh" lang="zh-Hans">档案</span><span class="h-en">Archive</span></h1>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="dgrid" id="dgrid"></div>
+</section>
+
+<div id="wipe" aria-hidden="true"></div>
+<!-- MENU -->
+<div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="inner">
+    <header>
+      <a class="home" href="#" data-close aria-label="出廠設定 Factory Settings, home">
+        <span class="c46"><img class="ring" src="assets/ring46.webp" alt=""><img class="ch" src="assets/smallchang.webp" alt=""></span>
+        <span class="wm"><img src="assets/factory.webp" alt=""><img src="assets/settings.webp" alt=""></span>
+      </a>
+      <button class="menu c46" type="button" id="close" aria-label="Close menu"><img class="ring" src="assets/ring46.webp" alt=""><span class="x"></span></button>
+      <div class="rule"></div>
+    </header>
+    <nav>
+      <a href="#" data-close style="--i:0"><span class="zh">出廠設定</span><span class="en">Home</span></a>
+      <a href="#about" data-close style="--i:1"><span class="zh">展览简介</span><span class="en">About</span></a>
+      <a href="#map" data-close style="--i:2"><span class="zh">地图</span><span class="en">Map</span></a>
+      <a href="#archive" data-close style="--i:3"><span class="zh">档案</span><span class="en">Archive</span></a>
+    </nav>
+  </div>
+</div>
+
+<script>
+{
+// on the live site a wide window simply is the desktop site; the phone / desktop preview frame is only for reviewing (?preview, or inside Claude)
+const LIVE=/github\.io$/.test(location.hostname)&&!/[?&]preview\b/.test(location.search);
+const embed=/[?&]embed\b/.test(location.search)||LIVE,DESK=/[?&]embed=desktop\b/.test(location.search)||(LIVE&&innerWidth>=900&&!matchMedia('(pointer:coarse)').matches);
+if(DESK)document.documentElement.classList.add('desk');
+if(embed&&!DESK){document.documentElement.style.setProperty('--sat','59px');document.documentElement.style.setProperty('--sab','34px')} // the mockup has no real notch, so stand in for iPhone 17's safe areas
+if(!embed&&innerWidth>=560&&!matchMedia('(pointer:coarse) and (max-width:900px)').matches){document.documentElement.classList.add('mock');}
+if(document.documentElement.classList.contains('mock')){
+  // preview only: shows the site in a phone or in a desktop browser window, never part of the design itself
+  let mode='desktop';try{mode=localStorage.getItem('fs-view')||'desktop'}catch(e){}
+  document.body.innerHTML=`<div class="mk"><div class="mk-bar" role="group" aria-label="Preview"><button type="button" data-m="desktop">Desktop</button><button type="button" data-m="mobile">Mobile</button></div>
+  <div class="mk-stage" id="mks"></div></div>`;
+  const stageEl=document.getElementById('mks');
+  const show=m=>{mode=m;try{localStorage.setItem('fs-view',m)}catch(e){}
+    document.querySelectorAll('.mk-bar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+    const hash=location.hash;
+    stageEl.innerHTML=m==='mobile'
+      ?`<div class="mk-phone" id="mkp"><iframe title="Factory Settings, mobile" src="${location.pathname}?embed=1${hash}"></iframe><span class="mk-island"></span><span class="mk-home"></span></div>`
+      :`<div class="mk-win" id="mkp"><div class="mk-chrome"><i></i><i></i><i></i><span>factory-settings.org</span></div><iframe title="Factory Settings, desktop" src="${location.pathname}?embed=desktop${hash}"></iframe></div>`;fit()};
+  const fit=()=>{const p=document.getElementById('mkp');if(!p)return;const H=innerHeight-90,Wd=innerWidth-48;
+    p.style.zoom=mode==='mobile'?Math.min(1,H/902,Wd/430):Math.min(1,H/936,Wd/1440)};
+  document.querySelectorAll('.mk-bar button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.m)));
+  addEventListener('resize',fit);show(mode);
+} else {
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let U=1,fitH=false;
+const sa=k=>{const v=getComputedStyle(document.documentElement).getPropertyValue(k);return parseFloat(v)||0};
+// About and Map are designed as one 402 x 860 screen; if the phone is shorter (Safari bars, notch), the whole page scales down to fit instead of scrolling
+const unit=()=>{const uw=Math.min(innerWidth,440)/402;U=DESK?Math.min(innerWidth/1440,innerHeight/900):fitH?Math.min(uw,(innerHeight-sa('--sat')-sa('--sab'))/860):uw;
+  document.documentElement.style.setProperty('--u',U+'px');document.documentElement.style.setProperty('--W',((DESK?1440:402)*U)+'px')};unit();
+
+/* ---------- artifacts ---------- */
+// [num, English, Chinese, year, medium, language, origin, circle x,y on the plan (377x330), image w,h, description]
+const A=[
+ ['01','Firecracker Packaging','廣萬隆爆竹包裝','c. 1920','Packaging','English,\nTraditional Chinese','Hong Kong',30.5,98.5,484,700,'Among the earliest objects in the collection, this label was produced by the Kwong Man Lung Firecracker Factory, a Hong Kong manufacturer founded in the early years of the Republic of China, most likely in the 1910s or 1920s. Nearly a century after printing, its calligraphic lettering, dense floral border, and saturated palette remain remarkably vivid.'],
+ ['02','White Rabbit Candy Wrapper','大白兔奶糖糖紙','1943','Packaging','English,\nTraditional Chinese','Shanghai,\nChina',69.5,53.5,533,645,'Introduced in 1943, White Rabbit milk candy has remained a fixture of childhood across generations, and its wrapper has changed little since. Bold primary colors frame the central rabbit, while a border of mirrored, inkblot-like rabbits, each with a small glint in its eye, rewards close inspection.'],
+ ['03','Bubble Gum Packaging','丸川泡泡糖包裝','1947','Packaging','English,\nJapanese','Nagoya,\nJapan',120.8,143,699,353,'Produced by the Nagoya confectioner Marukawa, these palm-sized cartons were scaled to fit a child’s hand. Each box is printed with spherical gum balls in exaggerated, saturated color, with strawberries rendered in deep ruby and oranges in luminous neon, offering an abstracted promise of the flavor within.'],
+ ['04','Koryo Hotel Wrapping Paper I','高丽飯店包裝紙 I','c. 1990','Packaging','English,\nKorean','Pyongyang,\nNorth Korea',144.8,83.5,700,495,'Acquired from a department store near Pyongyang’s Koryo Hotel, this wrapping paper depicts several of the city’s landmarks, among them the railway station, the People’s Army Circus, and the Mansudae Art Theatre. Cyrillic and Latin text appear alongside Korean, lending the design an air of international distinction. Courtesy of Nick Bonner, Koryo Tours.'],
+ ['05','Koryo Hotel Wrapping Paper II','高麗飯店包裝紙 II','c. 1995','Packaging','English,\nKorean','Pyongyang,\nNorth Korea',230,83.5,700,471,'The Koryo Hotel served primarily foreign visitors; local residents could enter only if they were high-ranking or worked with foreigners. It was among the few places in Pyongyang to purchase imported goods and higher-end domestic products. This wrapping paper dates from the mid-1990s. Courtesy of Nick Bonner, Koryo Tours.'],
+ ['06','Daily Tear-Off Calendar','手撕日曆','2016','Print','English, Malay,\nTraditional Chinese','Malaysia',257.8,143,531,700,'This palm-sized leaf from a Malaysian Chinese daily calendar presents a remarkable density of information: Gregorian, lunar, and Islamic dates, zodiac animals, auspicious directions, and lists of activities favored (宜) or best avoided (忌) that day. Printed in a single green ink on thin, inexpensive paper, the format remains in household use across the region.'],
+ ['07','Qilin Condiment Brand Identity','麒麟調味品 品牌视觉','2020','Print','English,\nTraditional &\nSimplified Chinese','Jinan,\nChina',293.8,53.5,700,463,'Designed by studio 2333 for Qilin Condiments, this identity draws directly on the logographic nature of Chinese script. Bold type, saturated color, and geometric forms combine to give each product in the range a distinct presence, bringing an unexpected vibrancy to the kitchen shelf.'],
+ ['08','Tinned Dace Label','鮮炸鯪魚 罐頭标识','2025','Packaging','English,\nSimplified Chinese','Guangzhou,\nChina',333.5,93,700,129,'Acquired at an Asian supermarket in Boston, this contemporary label for tinned fried dace, a staple of the Chinese pantry, adopts a deliberately vintage idiom. Rendered in scarlet and tangerine, it shows how the visual language of earlier packaging continues to shape the products found on shelves today.'],
+];
+const TILT=[3,-2.5,2,-3,2.5,-2,3,-1.5]; // CSS degrees, clockwise positive (Figma's -3 = 3 here)
+const img=i=>`assets/rat${i+1}.webp`;
+
+/* ---------- the wrapping-paper pattern ---------- */
+const PHRASE='FACTORY SETTINGS · 1920–2025 · POWER STATION OF ART  ★  出廠設定  ★  上海 · 苗江路 678 · ';
+function makeStrip(fs,len){ // one long row of the repeat, drawn once
+  const c=document.createElement('canvas'),x=c.getContext('2d'),font=`500 ${fs}px "Roboto Mono","Noto Sans SC",monospace`;
+  x.font=font;const P=Math.ceil(x.measureText(PHRASE).width);const reps=Math.ceil((len||2600)/P)+2;
+  c.width=P*reps;c.height=Math.ceil(fs*1.6);x.font=font;x.fillStyle='#E3262B';x.textBaseline='middle';
+  for(let i=0;i<reps;i++)x.fillText(PHRASE,i*P,c.height/2);return{c,P}}
+// draw rows at angle a; offset d moves the whole pattern straight down the screen, and loops seamlessly every pitch/cos(a)
+function drawPattern(ctx,W,H,s,d,angle,pitch,alpha){
+  const a=angle*Math.PI/180,{c,P}=s,stag=(((-pitch*Math.tan(a)+P/2)%P)+P)%P,R=Math.hypot(W,H);
+  // rows sit half a phrase apart, so the pattern repeats every two rows
+  const D=2*pitch/Math.cos(a);d=((d%D)+D)%D;
+  ctx.save();ctx.globalAlpha=alpha;ctx.translate(W/2,H/2);ctx.rotate(-a);
+  const du=-d*Math.sin(a),dw=d*Math.cos(a),n=Math.ceil(R/pitch/2)+2;
+  for(let i=-n;i<=n;i++){const w=i*pitch+dw;const o=i*stag+du,st=o+Math.floor((-R/2-o)/P)*P;ctx.drawImage(c,st,w-c.height/2)}
+  ctx.restore()}
+
+/* ---------- landing ---------- */
+const pat=$('pat'),pctx=pat.getContext('2d');let strip=null,dpr=1,PW=0,PH=0;
+function sizePat(){dpr=Math.min(2,devicePixelRatio||1);PW=innerWidth;PH=innerHeight;pat.width=PW*dpr;pat.height=PH*dpr;
+  const u=DESK?U*1.12:Math.min(PW,440)/402;strip=makeStrip(11.4*u*dpr,Math.hypot(PW,PH)*dpr+200);strip.u=u}
+let t0=0,pos=0,last=0,running=false,phase=0,timers=[],mx=0,my=0,ox=0,oy=0;
+const V0=7000,V1=38,SLOW=1.9; // px/s: printer speed at the start, steady speed once it slows
+function speed(t){if(reduce)return V1;const k=Math.min(1,t/SLOW),e=1-Math.pow(1-k,3);return V1+(V0-V1)*(1-e)}
+function tick(now){if(!running)return;const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000||0);last=now;
+  const v=speed(t);pos+=v*dt;const u=strip.u,W=pat.width,H=pat.height;pctx.clearRect(0,0,W,H);
+  const blur=v/45*dpr,N=Math.max(1,Math.min(14,Math.round(blur/(3*dpr)))); // vertical motion blur while the press runs fast
+  ox+=(mx*-46*U*dpr-ox)*.08;oy+=(my*-34*U*dpr-oy)*.08;pctx.save();pctx.translate(ox,oy);
+  for(let k=0;k<N;k++)drawPattern(pctx,W,H,strip,(pos*dpr)-(N>1?blur*k/(N-1):0),43,27*u*dpr,.3/Math.sqrt(N)*(N>1?1.35:1));
+  pctx.restore();
+  pat.style.filter=v>300&&!reduce?`blur(${Math.min(2.2,v/2600).toFixed(2)}px)`:'none';
+  if(phase===0&&t>=SLOW-.1){phase=1;printTitle()}
+  requestAnimationFrame(tick)}
+// grain for the early screen-print passes
+const grain=(()=>{const c=document.createElement('canvas');c.width=c.height=120;const x=c.getContext('2d'),d=x.createImageData(120,120);
+  for(let i=0;i<d.data.length;i+=4){const v=Math.random();d.data[i]=d.data[i+1]=d.data[i+2]=0;d.data[i+3]=v>.42?255:v>.3?120:0}x.putImageData(d,0,0);return c.toDataURL()})();
+document.documentElement.style.setProperty('--grain',`url(${grain})`);
+const ttl=$('ttl'),finalPlate=ttl.querySelector('.plate.final');
+const PASSES=[[.22,-1.6,1.2,0],[.3,1.2,-.8,40],[.38,-.5,.5,80]]; // opacity, misregistration x,y (units), grain offset
+function printTitle(fast){
+  ttl.querySelectorAll('.pass').forEach(p=>p.remove());finalPlate.classList.remove('pull');ttl.classList.toggle('fast',!!fast);void ttl.offsetWidth;
+  const gap=reduce?0:fast?150:340;
+  PASSES.forEach(([o,dx,dy,g],i)=>{const p=finalPlate.cloneNode(true);p.className='plate pass';
+    p.style.cssText=`opacity:${o};transform:translate(calc(var(--u)*${dx}),calc(var(--u)*${dy}));-webkit-mask-position:${g}px ${g*1.7}px;mask-position:${g}px ${g*1.7}px`;
+    ttl.insertBefore(p,finalPlate);timers.push(setTimeout(()=>p.classList.add('pull'),i*gap))});
+  timers.push(setTimeout(()=>finalPlate.classList.add('pull'),PASSES.length*gap));
+  printEls([$('s1'),$('s2')],0,0,(PASSES.length*gap+310)/1000);
+  timers.push(setTimeout(()=>ttl.querySelectorAll('.pass').forEach(p=>p.classList.add('gone')),PASSES.length*gap+(fast?350:700)));
+  if(!fast)timers.push(setTimeout(swap,reduce?300:PASSES.length*gap+(DESK?2200:700)))}
+function printEls(els,delay,step,dur){els.filter(Boolean).forEach((el,i)=>{el.classList.remove('sp','printed','pre','shown');void el.offsetWidth;
+  el.style.setProperty('--sd',(reduce?0:delay+i*step)+'s');el.style.setProperty('--spd',(reduce?.01:dur)+'s');el.classList.add('sp');
+  el.addEventListener('animationend',function f(e){if(e.target!==el)return;el.removeEventListener('animationend',f);el.classList.remove('sp');el.classList.add('printed','shown')})})}
+let swapped=false;
+function swap(){if(swapped||phase<1)return;swapped=true;
+  ['s1','s2'].forEach(id=>{const s=$(id);s.classList.add('fill');timers.push(setTimeout(()=>s.classList.add('swap'),reduce?0:800))}); // both at once
+  printEls([$('b1'),$('b2')],0,0,.8); // the two text blocks print while the circles fill
+  timers.push(setTimeout(()=>printEls([$('ticket')],0,0,.6),reduce?0:900))}
+// red ink spreads from the tap, then lifts off the next page
+const wipe=$('wipe');
+function inkTo(hash,x,y){if(reduce){location.hash=hash;return}
+  wipe.className='';wipe.style.setProperty('--cx',x+'px');wipe.style.setProperty('--cy',y+'px');void wipe.offsetWidth;wipe.className='go';
+  setTimeout(()=>{location.hash=hash;requestAnimationFrame(()=>{wipe.className='out';setTimeout(()=>{wipe.className=''},520)})},640)}
+['wheel','touchmove','keydown'].forEach(e=>addEventListener(e,()=>{if(location.hash===''&&phase===1)swap()},{passive:true}));
+document.querySelectorAll('.stamp').forEach(s=>s.addEventListener('click',e=>{e.preventDefault();if(!swapped){if(phase===1)swap();return}
+  const r=s.getBoundingClientRect(),x=e.clientX||r.left+r.width/2,y=e.clientY||r.top+r.height/2;inkTo(s.getAttribute('href').slice(1),x,y)}));
+$('ticket').addEventListener('click',e=>{e.preventDefault();inkTo('archive',e.clientX||innerWidth/2,e.clientY||innerHeight/2)});
+let visited=false;
+let hy0=null;$('home').addEventListener('touchstart',e=>{hy0=e.touches[0].clientY},{passive:true});
+$('home').addEventListener('touchend',e=>{if(hy0==null||!swapped)return;const d=hy0-e.changedTouches[0].clientY;hy0=null;
+  if(d>60){const r=$('ticket').getBoundingClientRect();inkTo('archive',r.left+r.width/2,r.top+r.height/2)}},{passive:true});
+function startHome(){if(running)return;sizePat();running=true;t0=last=performance.now();
+  if(visited){ // coming back from a page: press already at speed, circles already read Abt / Map, title prints fast
+    t0-=SLOW*1000;phase=1;swapped=true;timers.forEach(clearTimeout);timers=[];
+    ['s1','s2'].forEach(id=>{$(id).classList.remove('fill');$(id).classList.add('swap')});printTitle(true);printEls([$('s1'),$('b1'),$('ticket'),$('b2'),$('s2')],0,.05,.6)}
+  visited=true;requestAnimationFrame(tick)}
+function stopHome(){running=false}
+
+/* ---------- map + selected artifact ---------- */
+const plan=$('plan'),stage=$('stage'),mapV=$('map');
+A.forEach((a,i)=>{const b=document.createElement('button');b.className='pin';b.type='button';b.innerHTML=`<span>${a[0]}</span>`;b.setAttribute('aria-pressed','false');
+  b.setAttribute('aria-label',`${a[0]} ${a[1]}, ${a[2]}`);b.style.left=(a[7]/377*100)+'%';b.style.top=(a[8]/330*100)+'%';b.dataset.i=i;plan.appendChild(b)});
+plan.addEventListener('click',e=>{const b=e.target.closest('.pin');if(!b)return;const i=+b.dataset.i;location.hash=(cur===i&&state===1)?'map':'map/'+A[i][0]});
+stage.addEventListener('click',e=>{if(state===1&&!e.target.closest('.pin,#sel a,.meta,.alist'))location.hash='map'});
+let cur=-1,state=0,from='map';
+const S=id=>$(id).style,set=(id,x,y)=>{S(id).setProperty('--x',x);S(id).setProperty('--y',y)};
+const hU=el=>el.offsetHeight/U;
+function fill(i){const a=A[i];$('snum').textContent=a[0];$('szh').textContent=a[2];$('sen').textContent=a[1];
+  const im=$('simg');im.src=img(i);im.alt=`${a[0]} ${a[1]} ${a[2]}`;$('sph').style.setProperty('--r',TILT[i]+'deg');
+  $('sdl').innerHTML=[['YEAR',a[3]],['ORIGIN',a[6]],['LANGUAGE',a[5]],['MEDIUM',a[4]]].map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  $('sdesc').textContent=a[11];$('more').href=`#map/${a[0]}/more`;}
+// positions below are the Figma frames "selected artifact 1" and "2", minus the 88-unit header
+const BOX={1:{cx:246.0,cy:513.9,h:310.9},2:{cx:244.4,cy:348.6,h:327.7}}; // firecracker photo centre and height
+// desktop frame 1440 x 900, header 96: the plan on the left (64, 110, 640 wide), the details in the right column from x 760
+function layoutDesk(){const a=A[cur],ar=a[9]/a[10],en=hU($('sen')),meta=hU($('smeta')),k=640/377;
+  if(state===1){set('snum',64+a[7]*k-22,110+a[8]*k-22);set('szh',760,110);set('sen',760,152);const tb=152+en;set('smeta',760,tb+34);set('back',0,26);
+    const w=Math.min(400*ar,330),h=w/ar;set('sph',1200-w/2,Math.max(tb+34,Math.min(450-h/2,700-h)));S('sph').setProperty('--w',w.toFixed(1));set('sdesc',760,820);}
+  else{const w=Math.min(640*ar,600),h=w/ar;set('sph',372-w/2,Math.max(24,400-h/2));S('sph').setProperty('--w',w.toFixed(1));
+    set('snum',760,24);set('szh',760,84);set('sen',760,126);const tb=126+en;set('smeta',760,tb+34);set('sdesc',1036,tb+34);set('back',0,26);}}
+const visH=()=>(innerHeight-sa('--sat')-sa('--sab'))/U-(DESK?96:88);
+function placeFoot(x,w){const fh=hU($('foot'));S('foot').setProperty('--fw',w);set('foot',x,Math.min(visH(),DESK?804:772)-fh-(DESK?24:14))}
+function layout(){if(cur<0)return;if(DESK){layoutDesk();placeFoot(760,616);return}placeFoot(37,328);const a=A[cur],ar=a[9]/a[10],en=hU($('sen')),meta=hU($('smeta'));
+  const b=BOX[state===2?2:1];let w=Math.min(b.h*ar,240),h=w/ar,x=Math.max(b.cx-w/2,138),y=b.cy-h/2;if(x+w>384)x=384-w;
+  let sh;
+  if(state===1){set('snum',19+a[7]-19.5,65+a[8]-19.5);set('szh',43,237);set('sen',42,275);set('back',0,27);set('smeta',37,403);set('sdesc',30,Math.max(555,403+meta+30));
+    sh=Math.max(403+meta,y+h)+40;}
+  else{set('snum',30,15);set('szh',31,54);set('sen',30,92);set('back',0,27);set('smeta',30,229);
+    const dy=Math.max(555,229+meta+26,y+h+26);set('sdesc',30,dy);sh=dy+hU($('sdesc'))+60;}
+  set('sph',x,y);S('sph').setProperty('--w',w.toFixed(1));stage.style.setProperty('--sh',Math.max(state===1?786:0,sh).toFixed(1));}
+function pins(){plan.querySelectorAll('.pin').forEach(p=>{const on=+p.dataset.i===cur&&state>0,was=p.getAttribute('aria-pressed')==='true';
+  if(was&&!on){p.classList.add('leaving');setTimeout(()=>p.classList.remove('leaving'),460)}if(on)p.classList.remove('leaving');
+  if(on!==was)p.setAttribute('aria-pressed',String(on))})}
+function showMap(i,st,instant){
+  if(instant)mapV.classList.add('instant');
+  const changed=i!==cur,prev=state,newSt=i<0?0:st;
+  // only "read more" and "back" move things; every other change is printed in place, never slid or faded
+  const trip=(prev===1&&newSt===2&&!changed)||(prev===2&&newSt===1&&!changed);
+  if(!trip)mapV.classList.add('swapart');
+  if(prev===2&&newSt===1){mapV.classList.add('back2');setTimeout(()=>mapV.classList.remove('back2'),800)}
+  if(i>=0&&changed)fill(i);
+  cur=i;state=newSt;mapV.classList.toggle('s1',state===1);mapV.classList.toggle('s2',state===2);
+  $('backt').textContent=from==='archive'?'back to archive':'back to map';$('back').href=from==='archive'?'#archive':`#map/${i>=0?A[i][0]:''}`;
+  if(state===0)stage.style.setProperty('--sh',786);pins();layout();
+  let parts=['szh','sen','sph','smeta','foot'].map($);
+  if(flyNext&&state>0){const fr=flyNext;flyNext=null;parts=parts.filter(p=>p.id!=='sph');$('sph').classList.add('printed');requestAnimationFrame(()=>fly(fr,$('simg')))}
+  if(state===1&&(prev===0||changed||instant))printEls(parts,.05,.06,.6);
+  if(state===2&&(prev!==2||changed||instant))printEls(instant||changed?[$('back'),...parts,$('sdesc')]:[$('back'),$('sdesc')],instant?.05:.45,.08,.6);
+  if(instant||mapV.classList.contains('swapart')){void mapV.offsetWidth;requestAnimationFrame(()=>mapV.classList.remove('instant','swapart'))}}
+$('alist').innerHTML=A.map((a,i)=>`<li><button type="button" data-i="${i}"><span class="k">${a[0]}</span><span class="t">${esc(a[1])}<span class="z" lang="zh-Hant">${esc(a[2])}</span></span><span class="y">${esc(a[3])}</span></button></li>`).join('');
+$('alist').addEventListener('click',e=>{const b=e.target.closest('button');if(b){e.stopPropagation();plan.querySelectorAll('.pin')[+b.dataset.i].click()}});
+/* ---------- desktop hover: circles and list rows point at each other, and a circle shows a glimpse of its artifact ---------- */
+if(DESK){const peek=$('peek'),pinEls=[...plan.querySelectorAll('.pin')],rows=[...$('alist').querySelectorAll('button')];
+  const hot=(i,on)=>{pinEls[i].classList.toggle('hot',on);rows[i].classList.toggle('hot',on);
+    if(on&&state===0){const a=A[i],ar=a[9]/a[10],k=640/377;let w=Math.min(300,440*ar),h=w/ar;
+      const cx=64+a[7]*k,cy=110+a[8]*k;let x=Math.min(Math.max(cx-w/2,64),704-w),y=cy+22+14;if(y+h>796)y=796-h; // below the circle, kept on the page
+      peek.dataset.i=i;peek.querySelector('img').src=img(i);peek.style.left=`calc(var(--u)*${x})`;peek.style.top=`calc(var(--u)*${y})`;peek.style.width=`calc(var(--u)*${w})`;
+      peek.style.setProperty('--r',TILT[i]+'deg');peek.classList.add('on');printEls([peek],0,0,.4)}
+    else if(!on){peek.classList.remove('on')}};
+  pinEls.forEach((p,i)=>{p.addEventListener('mouseenter',()=>hot(i,true));p.addEventListener('mouseleave',()=>hot(i,false))});
+  rows.forEach((r,i)=>{r.addEventListener('mouseenter',()=>hot(i,true));r.addEventListener('mouseleave',()=>hot(i,false))});
+  plan.addEventListener('click',e=>{const b=e.target.closest('.pin');if(b&&state===0&&peek.classList.contains('on')&&peek.dataset.i===b.dataset.i)flyNext=grab(peek);peek.classList.remove('on')},true);
+  // the printed background drifts a little toward the cursor
+  addEventListener('mousemove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5});
+}
+// a picture's centre, unrotated size and angle, read from the page as it is drawn now
+function grab(el){const r=el.getBoundingClientRect(),m=new DOMMatrix(getComputedStyle(el).transform==='none'?undefined:getComputedStyle(el).transform);
+  const sc=Math.hypot(m.a,m.b)||1;const im=el.tagName==='IMG'?el:el.querySelector('img');return{src:im.currentSrc||im.src,cx:r.left+r.width/2,cy:r.top+r.height/2,w:el.offsetWidth*sc,h:el.offsetHeight*sc,r:Math.atan2(m.b,m.a)*180/Math.PI}}
+function fly(from,toEl){if(!from||!toEl)return;const t=grab(toEl),f=document.createElement('img');f.src=from.src;f.className='flyer';document.body.appendChild(f);toEl.style.visibility='hidden';
+  const k=o=>({left:(o.cx-o.w/2)+'px',top:(o.cy-o.h/2)+'px',width:o.w+'px',height:o.h+'px',transform:`rotate(${o.r}deg)`});
+  const an=f.animate([k(from),k(t)],{duration:reduce?1:700,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});an.onfinish=()=>{toEl.style.visibility='';f.remove()}}
+let flyNext=null,flyBack=null;
+let gestLock=0;
+function gesture(dir){if(!mapV.classList.contains('on')||cur<0||Date.now()<gestLock)return;
+  if(dir>0&&state===1){gestLock=Date.now()+1000;location.hash=`map/${A[cur][0]}/more`}
+  else if(dir<0&&state===2){gestLock=Date.now()+1000;if(from==='archive')flyBack={from:grab($('simg')),i:cur};location.hash=$('back').getAttribute('href').slice(1)}}
+mapV.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>12)gesture(Math.sign(e.deltaY))},{passive:true});
+let ty0=null;mapV.addEventListener('touchstart',e=>{ty0=e.touches[0].clientY},{passive:true});
+mapV.addEventListener('touchend',e=>{if(ty0==null)return;const d=ty0-e.changedTouches[0].clientY;if(Math.abs(d)>50)gesture(Math.sign(d));ty0=null},{passive:true});
+['board','dgrid'].forEach(id=>$(id).addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const cell=a.classList.contains('n')?a.previousElementSibling:a;const im=cell&&cell.querySelector('img');if(im)flyNext=grab(im)}));
+$('back').addEventListener('click',()=>{if(from==='archive'&&cur>=0)flyBack={from:grab($('simg')),i:cur}});
+const planpat=$('planpat');
+function drawPlan(){if(!mapV.classList.contains('on'))return;const r=plan.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);
+  planpat.width=r.width*d;planpat.height=r.height*d;const k=r.width/377*d,x=planpat.getContext('2d');
+  const ps=makeStrip(8.4*k,Math.hypot(planpat.width,planpat.height)+200);x.save();x.beginPath();x.rect(17.5*k,14.5*k,335.5*k,296.5*k);x.clip();
+  drawPattern(x,planpat.width,planpat.height,ps,0,28,20*k,.3);x.restore()}
+
+/* ---------- archive ---------- */
+// widths from the Figma section "ratio of the artifacts", all at one scale, so each keeps its real size relative to the others
+// from the Figma frame "iPhone 17 - archive": image centre x,y, width, tilt (CSS, clockwise), circle x,y
+const AL=[[139.1,355.1,216.5,1.8,20,170],[333.2,464.6,85.8,-1.5,289,382],[246.7,636.1,239,1.2,124,595],[85.3,796.2,71,-1.8,29,745],
+  [84.7,934.2,72.2,1.5,29,886],[273.2,880.9,183.4,-1.2,164,745],[159.4,1164.9,216.5,1.8,32,1069],[278.9,1331.3,183.4,-0.9,167,1291]];
+const HL=[[273,390,355],[26,390,544],[26,390,722],[26,147,857],[26,147,996],[26,390,1047],[26,390,1270],[26,390,1390]],VL=[[273,355,544],[87,544,722],[147,722,1047],[306,1047,1270],[143,1270,1390]];
+const U_=v=>`calc(var(--u)*${v})`,Y=y=>y-88;
+// desktop: every artifact at one shared scale (Figma "ratio of the artifacts")
+const RW=[366,145,404,120.1,122,310,366,310];
+// cells [x, y, w, h] in the 1440 frame below the header; images at 0.8 of "ratio of the artifacts"
+const DC=[[64,110,366,680],[430,110,400,220],[430,330,400,250],[430,580,200,210],[630,580,200,210],[830,110,260,450],[1090,110,286,450],[830,560,546,230]];
+const DT=[1.8,-1.5,1.2,-1.8,1.5,-1.2,1.8,-0.9];
+const DL=[[430,110,430,790],[830,110,830,790],[1090,110,1090,560],[630,580,630,790],[430,330,830,330],[430,580,830,580],[830,560,1376,560],[64,790,1376,790]];
+$('dgrid').innerHTML=DL.map(([x1,y1,x2,y2])=>x1===x2?`<span class="v" style="left:${U_(x1)};top:${U_(y1-96)};height:${U_(y2-y1)}"></span>`:`<span class="h" style="left:${U_(x1)};top:${U_(y1-96)};width:${U_(x2-x1)}"></span>`).join('')
+ +A.map((a,i)=>{const [x,y,w,h]=DC[i];return `<a class="dcell" href="#a${a[0]}" style="left:${U_(x)};top:${U_(y-96)};width:${U_(w)};height:${U_(h)}" aria-label="${a[0]} ${esc(a[1])}, ${esc(a[2])}"><span class="n">${a[0]}</span><span class="pic"><img src="${img(i)}" alt="" loading="lazy" style="width:calc(var(--u)*${(RW[i]*.75).toFixed(1)});max-width:calc(var(--u)*${w-28});max-height:calc(var(--u)*${h-124});--r:${DT[i]}deg"></span><span class="cap"><b lang="zh-Hant">${esc(a[2])}</b>${esc(a[1])}<i style="top:calc(var(--u)*12)">${esc(a[3])}</i></span></a>`}).join('');
+$('board').innerHTML=HL.map(([x1,x2,y])=>`<span class="h" style="left:${U_(x1)};top:${U_(Y(y))};width:${U_(x2-x1)}"></span>`).join('')
+  +VL.map(([x,y1,y2])=>`<span class="v" style="left:${U_(x)};top:${U_(Y(y1))};height:${U_(y2-y1)}"></span>`).join('')
+  +AL.map(([cx,cy,w,r,nx,ny],i)=>{const a=A[i],h=w*a[10]/a[9];return `<a class="it" href="#a${a[0]}" style="left:${U_(cx-w/2)};top:${U_(Y(cy)-h/2)};width:${U_(w)};--r:${r}deg" aria-label="${a[0]} ${esc(a[1])}, ${esc(a[2])}"><img src="${img(i)}" alt="" loading="lazy"></a>`
+   +`<a class="n" href="#a${a[0]}" style="left:${U_(nx)};top:${U_(Y(ny))}" tabindex="-1" aria-hidden="true">${a[0]}</a>`}).join('');
+
+/* ---------- menu + routing ---------- */
+const tpl=$('hdr');['about','map','archive'].forEach(id=>$(id).prepend(tpl.content.cloneNode(true)));
+const menu=$('menu');let opener=null;
+function openMenu(btn){opener=btn;const r=btn.getBoundingClientRect();menu.style.setProperty('--mx',(r.left+r.width/2)+'px');menu.style.setProperty('--my',(r.top+r.height/2)+'px');menu.classList.add('on');printEls([...menu.querySelectorAll('nav a')],.16,.08,.55);document.querySelectorAll('.menu[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','true'));$('close').focus()}
+function closeMenu(){menu.classList.remove('on');document.querySelectorAll('.menu[aria-expanded]').forEach(b=>b.setAttribute('aria-expanded','false'));if(opener)opener.focus()}
+document.querySelectorAll('.menu[aria-expanded]').forEach(b=>b.addEventListener('click',()=>openMenu(b)));
+$('close').addEventListener('click',closeMenu);
+menu.querySelectorAll('[data-close]').forEach(a=>a.addEventListener('click',()=>menu.classList.remove('on')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('on'))closeMenu()});
+let lastView='',arcY=0;
+function route(){const h=location.hash.slice(1);let v='home',m;
+  if(h==='about'||h==='archive')v=h;else if(h==='map'||h.startsWith('map/')||/^a0[1-8]$/.test(h))v='map';
+  const fit=v==='about'||v==='map'||(DESK&&v==='archive');if(fit!==fitH){fitH=fit;unit();if(running)sizePat()}
+  document.documentElement.classList.toggle('noscroll',fit);
+  const entering=v!==lastView;
+  if(lastView==='archive'&&v!=='archive')arcY=scrollY;
+  const backToArc=v==='archive'&&lastView==='map'&&from==='archive';
+  if(/^a0[1-8]$/.test(h)){mapV.classList.add('instant','s2');mapV.classList.remove('s1')} // set the end state before the page shows, so the map never flashes
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));menu.classList.remove('on');
+  if(v==='home')startHome();else stopHome();
+  if(v==='map'){
+    if((m=/^a0([1-8])$/.exec(h))){from='archive';showMap(+m[1]-1,2,true);scrollTo(0,0)}
+    else if((m=/^map\/0([1-8])(\/more)?$/.exec(h))){if(entering)from='map';const st=m[2]?2:1;const inst=entering;
+      if(st===2&&!inst)scrollTo({top:0,behavior:reduce?'auto':'smooth'});else if(inst)scrollTo(0,0);
+      if(st===1&&from==='archive')from='map';showMap(+m[1]-1,st,inst)}
+    else{from='map';showMap(-1,0,entering);if(entering)scrollTo(0,0)}
+    if(entering)requestAnimationFrame(drawPlan);
+  }else if(backToArc){const y=arcY;scrollTo(0,y);requestAnimationFrame(()=>{scrollTo(0,y);if(flyBack){const fb=flyBack;flyBack=null;
+      const tgt=DESK?$('dgrid').querySelectorAll('.dcell img')[fb.i]:$('board').querySelectorAll('.it img')[fb.i];fly(fb.from,tgt)}
+      const V=$('archive'),others=[...V.querySelectorAll(DESK?'.dcell':'.board .it,.board .n')].filter(el=>!el.contains(DESK?$('dgrid').querySelectorAll('.dcell img')[cur]:$('board').querySelectorAll('.it img')[cur]));
+      printEls([...V.querySelectorAll('.h-zh,.h-en'),...others],0,.02,.4)})}else{scrollTo(0,0)}
+  if(entering&&v!=='home'&&!backToArc){const V=$(v),q=sel=>[...V.querySelectorAll(sel)];
+    const els=[...q(DESK?'header .home,header .dnav a,header .rule':'header .home,header .menu,header .rule'),...q('.h-zh,.h-en,.hint'),
+      ...(v==='about'?[...q('.body'),...q('dl>div')]:v==='archive'?(DESK?q('.dcell'):q('.board .it,.board .n')):(state===0?[$('plan'),...q('.entr'),...q('.alist li')]:[]))];
+    printEls(els,.02,.05,.6)}
+  lastView=v}
+addEventListener('hashchange',route);
+addEventListener('resize',()=>{unit();if(running)sizePat();drawPlan();layout()});
+(document.fonts?document.fonts.load('500 10px "Roboto Mono"').then(()=>document.fonts.load('500 10px "Noto Sans SC"','出廠設定上海苗江路')):Promise.resolve())
+  .catch(()=>{}).finally(()=>{route();if(document.fonts)document.fonts.ready.then(()=>{if(running)sizePat();drawPlan();layout()})});
+}
+}
+</script>
+</body>
+</html>
