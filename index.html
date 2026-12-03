@@ -231,21 +231,24 @@ html.desk .oneline{gap:calc(var(--u)*16)}
 html.desk .stamp{width:calc(var(--u)*150);height:calc(var(--u)*150)}
 html.desk #s1{left:calc(var(--u)*48);top:calc(var(--u)*44)}html.desk #s2{right:calc(var(--u)*48);bottom:calc(var(--u)*44)}
 html.desk #s1 .ff .g,html.desk #s2 .ff .g{width:calc(var(--u)*71)}html.desk #s1 .fb .g{width:calc(var(--u)*102)}html.desk #s2 .fb .g{width:calc(var(--u)*116)}
-/* layout from the Figma frame "Desktop 1440 - home" (second version): positions in the 1440 x 900 frame, kept centred on the screen */
+/* layout from the Figma frame "Desktop 1440 - home" (third version): positions in the 1440 x 900 frame, kept centred on the screen */
 html.desk .ttl{left:0;top:calc(50% - var(--u)*450);width:calc(var(--u)*1440);height:calc(var(--u)*900);pointer-events:none}
 html.desk .plate img{position:absolute;margin:0}
-html.desk .plate .zh{left:calc(var(--u)*405);top:calc(var(--u)*254);width:calc(var(--u)*630)}
-html.desk .plate .fs{left:calc(var(--u)*54);top:calc(var(--u)*428);width:calc(var(--u)*1335)}
-html.desk .plate .sub{left:calc(var(--u)*428);top:calc(var(--u)*598);width:calc(var(--u)*583)}
+html.desk .plate .zh{left:calc(var(--u)*54);top:calc(var(--u)*198);width:calc(var(--u)*1324)}
+html.desk .plate .fs{left:calc(var(--u)*54);top:calc(var(--u)*534);width:calc(var(--u)*1335)}
+html.desk .plate .sub{left:calc(var(--u)*428);top:calc(var(--u)*697);width:calc(var(--u)*583)}
 html.desk .blob{font-size:calc(var(--u)*18);line-height:calc(var(--u)*20)}
 html.desk #b1{right:calc(var(--u)*64);top:calc(var(--u)*62)}html.desk #b2{left:calc(var(--u)*64);bottom:calc(var(--u)*62)}
-html.desk .ticket{top:calc(50% + var(--u)*257);font-size:calc(var(--u)*18)}
+html.desk .ticket{top:calc(50% + var(--u)*361);font-size:calc(var(--u)*18)}
 html.desk .ticket .arw{width:calc(var(--u)*18);height:calc(var(--u)*11)}
 /* hover: the circles fill with ink while you point at them */
 html.desk .stamp.swap:hover .ink{animation:inkhold .5s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
 @keyframes inkhold{0%{clip-path:inset(0 0 100% 0);--ink:0;opacity:.4}40%{clip-path:inset(0);--ink:.3;opacity:.75}100%{clip-path:inset(0);--ink:1;opacity:1}}
 html.desk .stamp.swap:hover .fb .g{position:relative;z-index:2;filter:brightness(0) invert(1);transition:filter .15s .25s}
 html.desk .stamp.swap .ink{z-index:1}
+/* leaving: the ink simply fades, nothing reprints */
+html.desk .stamp.settled:not(:hover) .ink{animation:none;opacity:0;clip-path:none;transition:opacity .25s}
+html.desk .stamp.settled:not(:hover) .fb .g{transition:none}
 html.desk .stamp{cursor:pointer}
 /* hover: the title plates drift out of register under the cursor */
 /* about */
@@ -550,7 +553,7 @@ function printEls(els,delay,step,dur){els.filter(Boolean).forEach((el,i)=>{el.cl
   el.addEventListener('animationend',function f(e){if(e.target!==el)return;el.removeEventListener('animationend',f);el.classList.remove('sp');el.classList.add('printed','shown')})})}
 let swapped=false;
 function swap(){if(swapped||phase<1)return;swapped=true;
-  ['s1','s2'].forEach(id=>{const s=$(id);s.classList.add('fill');timers.push(setTimeout(()=>s.classList.add('swap'),reduce?0:800))}); // both at once
+  ['s1','s2'].forEach(id=>{const s=$(id);s.classList.add('fill');timers.push(setTimeout(()=>s.classList.add('swap'),reduce?0:800));timers.push(setTimeout(()=>s.classList.add('settled'),reduce?0:1350))}); // both at once
   printEls([$('b1'),$('b2')],0,0,.8); // the two text blocks print while the circles fill
   timers.push(setTimeout(()=>printEls([$('ticket')],0,0,.6),reduce?0:900))}
 // red ink spreads from the tap, then lifts off the next page
@@ -572,7 +575,7 @@ let wheelLock=0;$('home').addEventListener('wheel',e=>{if(!swapped||e.deltaY<20|
 function startHome(){if(running)return;sizePat();running=true;t0=last=performance.now();
   if(visited){ // coming back from a page: press already at speed, circles already read Abt / Map, title prints fast
     t0-=SLOW*1000;phase=1;swapped=true;timers.forEach(clearTimeout);timers=[];
-    ['s1','s2'].forEach(id=>{$(id).classList.remove('fill');$(id).classList.add('swap')});printTitle(true);printEls([$('s1'),$('b1'),$('ticket'),$('b2'),$('s2')],0,.05,.6)}
+    ['s1','s2'].forEach(id=>{$(id).classList.remove('fill');$(id).classList.add('swap','settled')});printTitle(true);printEls([$('s1'),$('b1'),$('ticket'),$('b2'),$('s2')],0,.05,.6)}
   visited=true;requestAnimationFrame(tick)}
 function stopHome(){running=false}
 
