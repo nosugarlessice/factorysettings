@@ -722,7 +722,8 @@ function route(){const h=location.hash.slice(1);let v='home',m;
       const V=$('archive'),others=[...V.querySelectorAll(DESK?'.dcell':'.board .it,.board .n')].filter(el=>!el.contains(DESK?$('dgrid').querySelectorAll('.dcell img')[cur]:$('board').querySelectorAll('.it img')[cur]));
       printEls([...V.querySelectorAll('.h-zh,.h-en'),...others],0,.02,.4)})}else{scrollTo(0,0)}
   if(entering&&v!=='home'&&!backToArc){const V=$(v),q=sel=>[...V.querySelectorAll(sel)];
-    const els=[...q(DESK?'header .home,header .dnav a,header .rule':'header .home,header .menu,header .rule'),...q('.h-zh,.h-en,.hint'),
+    const els=[ // the header stays put; only the content below it is printed in
+      ...q('.h-zh,.h-en,.hint'),
       ...(v==='about'?[...q('.body'),...q('dl>div')]:v==='archive'?(DESK?q('.dcell'):q('.board .it,.board .n')):(state===0?[$('plan'),...q('.entr'),...q('.alist li')]:[]))];
     printEls(els,.02,.05,.6)}
   lastView=v}
