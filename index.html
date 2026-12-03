@@ -231,12 +231,15 @@ html.desk .oneline{gap:calc(var(--u)*16)}
 html.desk .stamp{width:calc(var(--u)*150);height:calc(var(--u)*150)}
 html.desk #s1{left:calc(var(--u)*48);top:calc(var(--u)*44)}html.desk #s2{right:calc(var(--u)*48);bottom:calc(var(--u)*44)}
 html.desk #s1 .ff .g,html.desk #s2 .ff .g{width:calc(var(--u)*71)}html.desk #s1 .fb .g{width:calc(var(--u)*102)}html.desk #s2 .fb .g{width:calc(var(--u)*116)}
-html.desk .ttl{left:calc(50% - var(--u)*360);top:calc(50% - var(--u)*250);width:calc(var(--u)*720);height:calc(var(--u)*380)}
-html.desk .plate .zh{width:calc(var(--u)*720)}html.desk .plate .fs{width:calc(var(--u)*718);margin-top:calc(var(--u)*19)}
-html.desk .plate .sub{width:calc(var(--u)*583);margin:calc(var(--u)*72) 0 0 calc(var(--u)*68)}
+/* layout from the Figma frame "Desktop 1440 - home" (second version): positions in the 1440 x 900 frame, kept centred on the screen */
+html.desk .ttl{left:0;top:calc(50% - var(--u)*450);width:calc(var(--u)*1440);height:calc(var(--u)*900);pointer-events:none}
+html.desk .plate img{position:absolute;margin:0}
+html.desk .plate .zh{left:calc(var(--u)*405);top:calc(var(--u)*254);width:calc(var(--u)*630)}
+html.desk .plate .fs{left:calc(var(--u)*54);top:calc(var(--u)*428);width:calc(var(--u)*1335)}
+html.desk .plate .sub{left:calc(var(--u)*428);top:calc(var(--u)*598);width:calc(var(--u)*583)}
 html.desk .blob{font-size:calc(var(--u)*18);line-height:calc(var(--u)*20)}
 html.desk #b1{right:calc(var(--u)*64);top:calc(var(--u)*62)}html.desk #b2{left:calc(var(--u)*64);bottom:calc(var(--u)*62)}
-html.desk .ticket{top:calc(50% + var(--u)*190);font-size:calc(var(--u)*18)}
+html.desk .ticket{top:calc(50% + var(--u)*257);font-size:calc(var(--u)*18)}
 html.desk .ticket .arw{width:calc(var(--u)*18);height:calc(var(--u)*11)}
 /* hover: the circles fill with ink while you point at them */
 html.desk .stamp.swap:hover .ink{animation:inkhold .5s cubic-bezier(.4,0,.3,1) both;-webkit-mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));mask-image:var(--grain),linear-gradient(rgba(0,0,0,var(--ink)),rgba(0,0,0,var(--ink)));-webkit-mask-size:calc(var(--u)*120),100% 100%;mask-size:calc(var(--u)*120),100% 100%;-webkit-mask-composite:source-over;mask-composite:add}
