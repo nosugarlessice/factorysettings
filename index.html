@@ -348,11 +348,11 @@ html.sealed #seal{display:block}html.sealed,html.sealed body{overflow:hidden}
 
 
 
-#seal .perf{position:absolute;left:0;right:0;top:var(--ly);height:0;border-top:1.5px dashed var(--red);z-index:3;transition:opacity .2s}
+#seal .perf{position:absolute;left:0;right:0;top:var(--ly);--dw:1.5px;--dl:6px;--dg:4px;height:var(--dw);margin-top:calc(var(--dw)/-2);background:repeating-linear-gradient(90deg,var(--red) 0 var(--dl),transparent var(--dl) calc(var(--dl) + var(--dg)));z-index:3;transition:opacity .2s}
 #seal .lab{position:absolute;left:24px;top:calc(var(--ly) + 12px);z-index:3;font:500 12px/1 "Roboto Mono","Noto Sans SC",monospace;letter-spacing:.08em;color:var(--red);display:flex;gap:.9em;align-items:center;transition:opacity .2s}
 #seal .lab b{font-weight:500;animation:nudge 1.6s ease-in-out infinite}
 @keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
-html.desk #seal .lab{left:48px;font-size:13px}html.desk #seal{--ly:clamp(120px,22vh,220px)}#seal.hint .top{animation:peek 1.1s ease-in-out 1}
+html.desk #seal .lab{left:48px;top:calc(var(--ly) + 20px);font-size:14px}html.desk #seal .perf{--dw:3px;--dl:18px;--dg:12px}html.desk #seal{--ly:clamp(120px,22vh,220px)}#seal.sl-nudge .top{animation:peek 1.1s ease-in-out 1}
 @keyframes peek{0%,100%{transform:none}40%{transform:rotate(-1.4deg) translateY(-3px)}}
 #seal.done .perf,#seal.done .lab{opacity:0}
 #seal.done .top{transition:transform .75s cubic-bezier(.5,0,.75,0)!important;transform:translate(-8%,-150%) rotate(-16deg)!important}
@@ -770,7 +770,7 @@ function route(){const h=location.hash.slice(1);let v='home',m;
 
 /* ---------- sealed cover ---------- */
 let SEALED=false;
-{const seal=$('seal'),root=document.documentElement;let opened=false;if(LIVE){try{opened=sessionStorage.getItem('fs-opened')==='1'}catch(e){}}
+{const seal=$('seal'),root=document.documentElement;const opened=false; // shows on every load, refresh included
  if(!root.classList.contains('mock')&&!opened){SEALED=true;root.classList.add('sealed')}
  const top=seal.querySelector('.top'),bot=seal.querySelector('.bot');
  function teeth(){const W=innerWidth,ly=seal.querySelector('.perf').getBoundingClientRect().top;
@@ -781,12 +781,12 @@ let SEALED=false;
    seal.querySelectorAll('canvas').forEach(c=>{c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);drawPattern(x,c.width,c.height,s,0,43,27*u*d,.3)})}
  let p=0,x0=0,y0=0,down=false,moved=false;
  let dir='x';const show=()=>{top.style.transition='none';top.style.transform=dir==='y'?`translateY(${-p*60}%)`:`rotate(${-p*7}deg) translateY(${-p*12}px)`};
- function open(){if(!SEALED)return;SEALED=false;try{sessionStorage.setItem('fs-opened','1')}catch(e){}
+ function open(){if(!SEALED)return;SEALED=false;
    const go=()=>{if(dir==='y')seal.classList.add('up');seal.classList.add('done');setTimeout(()=>{root.classList.remove('sealed');seal.remove();if($('home').classList.contains('on'))startHome()},reduce?260:950)};
    if(reduce||p>.9){go();return}
    const p0=p,t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/320);p=p0+(1-p0)*k*k;show();k<1?requestAnimationFrame(step):go()})(t0)}
  if(SEALED){teeth();paint();addEventListener('resize',()=>{if(SEALED){teeth();paint()}});
-   setTimeout(()=>{if(SEALED&&p===0)seal.classList.add('hint')},1400);
+   setTimeout(()=>{if(SEALED&&p===0)seal.classList.add('sl-nudge')},1400);
    seal.addEventListener('pointerdown',e=>{down=true;moved=false;x0=e.clientX;y0=e.clientY;seal.setPointerCapture(e.pointerId)});
    seal.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>6||Math.abs(e.clientY-y0)>6)moved=true;const dy=y0-e.clientY,px=dx/(innerWidth*.6),py=dy/(innerHeight*.35);if(px>0||py>0){dir=py>px?'y':'x';p=Math.max(p,Math.min(1,Math.max(px,py)));show()}});
    const up=()=>{if(!down)return;down=false;if(!moved||p>.42){open();return}const p0=p,t0=performance.now();(function back(t){const k=Math.min(1,(t-t0)/220);p=p0*(1-k);show();if(k<1)requestAnimationFrame(back)})(t0)};
