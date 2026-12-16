@@ -335,6 +335,29 @@ html.mock,html.mock body{background:#ecebe8;min-height:100vh}
 .mk-home{position:absolute;left:50%;bottom:22px;width:140px;height:5px;margin-left:-70px;border-radius:3px;background:#111;pointer-events:none;z-index:2}
 .mk-island{z-index:2;position:absolute;left:50%;top:26px;width:122px;height:35px;margin-left:-61px;border-radius:20px;background:#000;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- sealed cover: tear along the line to open ---------- */
+#seal{display:none;position:fixed;inset:0;z-index:200;overflow:hidden;contain:strict;touch-action:none;cursor:grab;--ly:clamp(96px,19svh,170px);outline:none}
+html.sealed #seal{display:block}html.sealed,html.sealed body{overflow:hidden}
+#seal:active{cursor:grabbing}
+#seal .sl{position:absolute;left:0;right:0;background:#fff;overflow:hidden;will-change:transform}
+#seal .sl canvas{position:absolute;left:0;width:100vw;height:100svh}
+#seal .top{top:0;height:calc(var(--ly) + 5px);transform-origin:100% 100%;z-index:2}
+#seal .bot{top:calc(var(--ly) - 5px);bottom:0;z-index:1}
+#seal .bot canvas{top:calc((var(--ly) - 5px) * -1)}
+#seal .crimp{position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(0deg,rgba(227,38,43,.3) 0 1px,transparent 1px 4px)}
+#seal .crimp.l{left:0}#seal .crimp.r{right:0}
+#seal .crimp.b{top:auto;left:0;right:0;bottom:0;width:auto;height:14px;background:repeating-linear-gradient(90deg,rgba(227,38,43,.3) 0 1px,transparent 1px 4px)}
+#seal .perf{position:absolute;left:12px;right:12px;top:var(--ly);height:0;border-top:1.5px dashed var(--red);z-index:3;transition:opacity .2s}
+#seal .lab{position:absolute;left:24px;top:calc(var(--ly) + 12px);z-index:3;font:500 12px/1 "Roboto Mono","Noto Sans SC",monospace;letter-spacing:.08em;color:var(--red);display:flex;gap:.9em;align-items:center;transition:opacity .2s}
+#seal .lab b{font-weight:500;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+#seal.hint .top{animation:peek 1.1s ease-in-out 1}
+@keyframes peek{0%,100%{transform:none}40%{transform:rotate(-1.4deg) translateY(-3px)}}
+#seal.done .perf,#seal.done .lab{opacity:0}
+#seal.done .top{transition:transform .75s cubic-bezier(.5,0,.75,0)!important;transform:translate(-8%,-150%) rotate(-16deg)!important}
+#seal.done .bot{transition:transform .8s .12s cubic-bezier(.6,0,.35,1);transform:translateY(105%)}
+@media (prefers-reduced-motion:reduce){#seal .lab b{animation:none}#seal.done{transition:opacity .25s;opacity:0}#seal.done .top,#seal.done .bot{transform:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -434,6 +457,12 @@ html.mock,html.mock body{background:#ecebe8;min-height:100vh}
   <div class="dgrid" id="dgrid"></div>
 </section>
 
+<div id="seal" role="button" tabindex="0" aria-label="Tear along the dotted line to open 出廠設定 Factory Settings">
+  <div class="sl top"><canvas></canvas><span class="crimp l"></span><span class="crimp r"></span></div>
+  <div class="sl bot"><canvas></canvas><span class="crimp l"></span><span class="crimp r"></span><span class="crimp b"></span></div>
+  <div class="perf"></div>
+  <p class="lab"><b>←</b><span lang="zh-Hans">沿虚线撕开</span><span>TEAR HERE</span></p>
+</div>
 <div id="wipe" aria-hidden="true"></div>
 <!-- MENU -->
 <div id="menu" role="dialog" aria-modal="true" aria-label="Menu">
@@ -577,7 +606,7 @@ $('home').addEventListener('touchend',e=>{if(hy0==null||!swapped)return;const d=
 // desktop: scrolling down on the landing also leads into the archive
 let wheelLock=0;$('home').addEventListener('wheel',e=>{if(!swapped||e.deltaY<20||Date.now()<wheelLock)return;wheelLock=Date.now()+1500;
   const r=$('ticket').getBoundingClientRect();inkTo('archive',r.left+r.width/2,r.top+r.height/2)},{passive:true});
-function startHome(){if(running)return;sizePat();running=true;t0=last=performance.now();
+function startHome(){if(running||SEALED)return;sizePat();running=true;t0=last=performance.now();
   if(visited){ // coming back from a page: press already at speed, circles already read Abt / Map, title prints fast
     t0-=SLOW*1000;phase=1;swapped=true;timers.forEach(clearTimeout);timers=[];
     ['s1','s2'].forEach(id=>{$(id).classList.remove('fill');$(id).classList.add('swap','settled')});printTitle(true);printEls([$('s1'),$('b1'),$('ticket'),$('b2'),$('s2')],0,.05,.6)}
@@ -738,6 +767,34 @@ function route(){const h=location.hash.slice(1);let v='home',m;
     printEls(els,.02,.05,.6)}
   if(v==='about'){requestAnimationFrame(drawStrip);if(entering)printEls([$('strip')],.25,0,.8)}
   lastView=v}
+
+/* ---------- sealed cover ---------- */
+let SEALED=false;
+{const seal=$('seal'),root=document.documentElement;let opened=false;try{opened=sessionStorage.getItem('fs-opened')==='1'}catch(e){}
+ if(!root.classList.contains('mock')&&!opened){SEALED=true;root.classList.add('sealed')}
+ const top=seal.querySelector('.top'),bot=seal.querySelector('.bot');
+ function teeth(){const W=innerWidth,ly=parseFloat(getComputedStyle(seal).getPropertyValue('--ly'))||Math.max(96,Math.min(170,innerHeight*.19));
+   const n=Math.ceil(W/8),T=[],B=[];for(let i=0;i<=n;i++){const x=Math.min(W,i*8),y=i%2?3:-3;T.push(`${x}px ${ly+y}px`);B.push(`${x}px ${5+y}px`)}
+   const v=11; // V notches at both edges
+   top.style.clipPath=`polygon(0 0,${W}px 0,${W}px ${ly-6}px,${W-v}px ${ly}px,${[...T].reverse().slice(1,-1).join(',')},${v}px ${ly}px,0 ${ly-6}px)`;
+   bot.style.clipPath=`polygon(0 11px,${v}px 5px,${B.slice(1,-1).join(',')},${W-v}px 5px,${W}px 11px,${W}px 100%,0 100%)`}
+ function paint(){const d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,u=DESK?U*1.12:Math.min(W,440)/402,s=makeStrip(11.4*u*d,Math.hypot(W,H)*d+200);
+   seal.querySelectorAll('canvas').forEach(c=>{c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);drawPattern(x,c.width,c.height,s,0,43,27*u*d,.3)})}
+ let p=0,x0=0,y0=0,down=false,moved=false;
+ const show=()=>{top.style.transition='none';top.style.transform=`rotate(${-p*7}deg) translateY(${-p*12}px)`};
+ function open(){if(!SEALED)return;SEALED=false;try{sessionStorage.setItem('fs-opened','1')}catch(e){}
+   const go=()=>{seal.classList.add('done');setTimeout(()=>{root.classList.remove('sealed');seal.remove();if($('home').classList.contains('on'))startHome()},reduce?260:950)};
+   if(reduce||p>.9){go();return}
+   const p0=p,t0=performance.now();(function step(t){const k=Math.min(1,(t-t0)/320);p=p0+(1-p0)*k*k;show();k<1?requestAnimationFrame(step):go()})(t0)}
+ if(SEALED){teeth();paint();addEventListener('resize',()=>{if(SEALED){teeth();paint()}});
+   setTimeout(()=>{if(SEALED&&p===0)seal.classList.add('hint')},1400);
+   seal.addEventListener('pointerdown',e=>{down=true;moved=false;x0=e.clientX;y0=e.clientY;seal.setPointerCapture(e.pointerId)});
+   seal.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>6||Math.abs(e.clientY-y0)>6)moved=true;if(dx>0){p=Math.max(p,Math.min(1,dx/(innerWidth*.7)));show()}});
+   const up=()=>{if(!down)return;down=false;if(!moved||p>.42){open();return}const p0=p,t0=performance.now();(function back(t){const k=Math.min(1,(t-t0)/220);p=p0*(1-k);show();if(k<1)requestAnimationFrame(back)})(t0)};
+   seal.addEventListener('pointerup',up);seal.addEventListener('pointercancel',up);
+   seal.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
+   requestAnimationFrame(()=>seal.focus({preventScroll:true}))}
+ else seal.remove()}
 addEventListener('hashchange',route);
 addEventListener('resize',()=>{unit();if(running)sizePat();drawPlan();layout()});
 (document.fonts?document.fonts.load('500 10px "Roboto Mono"').then(()=>document.fonts.load('500 10px "Noto Sans SC"','出廠設定上海苗江路')):Promise.resolve())
